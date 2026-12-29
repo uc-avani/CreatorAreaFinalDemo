@@ -457,10 +457,18 @@
       if (focusSection) { const section = $(focusSection); focusSection = ''; requestAnimationFrame(() => section?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })) }
 
     }
-    function tableHTML() {
+    function tableFiltersHTML() {
       if(!document.querySelector('#curriculumSidebarAccordion .sidebar-lesson-item.active'))scope='lesson';
       const all = rows(), types = [...new Set(all.map(r => r.activity))].sort();
-      return '<div class="vs-table-toolbar"><div class="d-flex align-items-center gap-2"><span class="text-secondary small" id="vs-count"></span></div><div class="vs-filters"><div class="vs-search"><i class="bi bi-search text-secondary"></i><input id="vs-search" class="form-control form-control-sm ib-form-control" placeholder="Search GUID or text" aria-label="Search videos" value="' + esc(search) + '"></div>' + menu('vs-type', 'Filter activity', activity, [['all', 'All activities'], ...types.map(v => [v, v])]) + menu('vs-state', 'Video state', stateFilter, [['all', 'All states'], ['absent', 'Not present'], ['review', 'In review'], ['present', 'Present']]) + '</div></div><div id="vs-table-notice" class="vs-notice text-warning" ' + (storageFailed ? '' : 'hidden') + '>Browser storage unavailable; changes are session-only.</div><div class="vs-table-scroll"><div class="vs-rows-list" id="vs-rows" role="list"></div></div>';
+      return '<div class="vs-filters">' + menu('vs-type', 'Filter activity', activity, [['all', 'All activities'], ...types.map(v => [v, v])]) + menu('vs-state', 'Video state', stateFilter, [['all', 'All states'], ['absent', 'Not present'], ['review', 'In review'], ['present', 'Present']]) + '<div class="vs-search"><i class="bi bi-search text-secondary"></i><input id="vs-search" class="form-control form-control-sm ib-form-control" placeholder="Search GUID or text" aria-label="Search videos" value="' + esc(search) + '"></div></div>';
+    }
+    function tableHTML() {
+      const topbarFilters = $('topbarVideoFilters');
+      if (topbarFilters) {
+        topbarFilters.innerHTML = tableFiltersHTML();
+        return '<div id="vs-table-notice" class="vs-notice text-warning" ' + (storageFailed ? '' : 'hidden') + '>Browser storage unavailable; changes are session-only.</div><div class="vs-table-scroll"><div class="vs-rows-list" id="vs-rows" role="list"></div></div>';
+      }
+      return '<div class="vs-table-toolbar"><div class="d-flex align-items-center gap-2"><span class="text-secondary small" id="vs-count"></span></div>' + tableFiltersHTML() + '</div><div id="vs-table-notice" class="vs-notice text-warning" ' + (storageFailed ? '' : 'hidden') + '>Browser storage unavailable; changes are session-only.</div><div class="vs-table-scroll"><div class="vs-rows-list" id="vs-rows" role="list"></div></div>';
     }
     function demoSlideBlob(heading, subtext, accent) {
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#f8fafc"/><rect x="72" y="92" width="1136" height="536" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/><rect x="72" y="92" width="1136" height="12" rx="6" fill="' + accent + '"/><text x="640" y="340" font-family="system-ui,-apple-system,sans-serif" font-size="46" font-weight="600" fill="#0f172a" text-anchor="middle">' + esc(heading) + '</text><text x="640" y="405" font-family="system-ui,-apple-system,sans-serif" font-size="26" fill="#64748b" text-anchor="middle">' + esc(subtext) + '</text></svg>';
@@ -510,7 +518,8 @@
       if (!$('vs-rows')) return;
       if (ready) seedDemoStatuses();
       const all = rows(), q = search.toLowerCase(), filtered = all.filter(r => (activity === 'all' || r.activity === activity) && (stateFilter === 'all' || stateFilter === videoListStatus(records.get(r.guid))) && (!q || [r.guid, r.activity, r.snippet].some(v => v.toLowerCase().includes(q))));
-      $('vs-count').textContent = ready ? filtered.length + ' of ' + all.length : 'Loading…';
+      const countEl = $('vs-count');
+      if (countEl && !$('topbarVideoFilters')) countEl.textContent = ready ? filtered.length + ' of ' + all.length : 'Loading…';
       thumbnailObserver?.disconnect(); thumbnailObserver = null;
       $('vs-rows').innerHTML = ready ? (filtered.map((r, idx) => {
         const rec = records.get(r.guid), state=videoListStatus(rec), a = listingPreview(rec);
@@ -1152,7 +1161,7 @@
       else fallback();
       function fallback() { const t = document.createElement('textarea'); t.value = guid; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); if (document.execCommand('copy')) toast('Copied GUID: ' + guid); else toast('GUID: ' + guid); t.remove() }
     }
-    for (const surface of [tableHost, studioModal, previewModal]) {
+    for (const surface of [tableHost, $('topbarVideoFilters'), studioModal, previewModal].filter(Boolean)) {
       surface.addEventListener('click', e => {
         const opt = e.target.closest('[data-vs-option]'); if (opt) {
           const id = opt.dataset.vsOption, v = opt.dataset.value;

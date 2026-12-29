@@ -1549,6 +1549,55 @@
   white-space: nowrap;
 }
 
+#topbarVideoFilters .vs-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+#topbarVideoFilters .vs-search {
+  position: relative;
+  width: 190px;
+  flex: 0 0 190px;
+}
+
+#topbarVideoFilters .vs-search > i {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+#topbarVideoFilters .vs-search input {
+  padding-left: 30px;
+  height: 2rem;
+  min-height: 2rem;
+}
+
+#topbarVideoFilters .vs-dropdown {
+  min-width: 0;
+}
+
+#topbarVideoFilters .vs-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 108px;
+  height: 2rem;
+  min-height: 2rem;
+  white-space: nowrap;
+}
+
+#topbarVideoFilters .vs-dropdown .dropdown-menu {
+  min-width: 100%;
+  max-width: 240px;
+  max-height: 280px;
+  overflow: auto;
+}
+
 @container (max-width:680px) {
   #video-studio-modal-content .vs-studio-grid {
     grid-template-columns: minmax(0, 1fr);

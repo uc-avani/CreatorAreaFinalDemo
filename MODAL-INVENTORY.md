@@ -30,13 +30,16 @@ Shared presentation: `platform-modals.css`. Dynamic registration: `platform-moda
 | item-bank.html | itemCommentsModal | Bootstrap |
 | item-bank.html | helpModal | Bootstrap |
 | item-bank.html | bulkViewModal | Bootstrap |
-| item-bank.html | bulkExportModal | Bootstrap |
-| item-bank.html | exportImportSourceModal | Bootstrap |
+| item-bank.html | exportImportSourceModal | Bootstrap (.ib-modal, 500px) — unified 2-tab Export / Edit (Edit source in new tab + Download .doc/.pdf) & Import (Saved doc); shared by Bulk Actions → Export and Lesson ⋮ |
+| item-bank.html | editOutlineModal | Bootstrap (.ib-modal, 500px) — rename Lesson/Section (or title-only LO Objective/Sub-objective with Open in Editor hidden) |
+| item-bank.html | removeOutlineModal | Bootstrap (.ib-modal .ib-modal-confirm, 420px) — confirm removal of Lesson/Section or LO Objective/Sub-objective |
+| item-bank.html | confirmNumberingModal | Bootstrap (.ib-modal .ib-modal-confirm, 420px) — confirm numbering toggle for Lesson/Section |
+| item-bank.html | quickFlashcardModal | Bootstrap (.ib-modal, 500px) — prefilled flashcard creation from text selection toolbar |
 | item-bank.html | bulkAuditModal | Bootstrap |
 | item-bank.html | bulkTechCheckModal | Bootstrap |
 | item-bank.html | bulkDeleteConfirmModal | Bootstrap |
 | item-bank.html | assignActivityModal | Bootstrap |
-| item-bank.html | removeActivityConfirmModal | Bootstrap |
+| item-bank.html | removeActivityConfirmModal | Bootstrap (.ib-modal .ib-modal-confirm, 420px) — shared 1-line confirmation (`ID:<GUID>`, `Cancel` / `Remove`) for Activity, EO, and LO chip removal |
 | item-bank.html | addExamObjectiveModal | Bootstrap |
 | item-bank.html | addBelowModal | Bootstrap |
 | item-bank.html | itemAuthoringModal | Bootstrap |

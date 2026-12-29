@@ -9,6 +9,59 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="item-bank-components.css" rel="stylesheet">
   <script src="platform-modals.js" defer></script>
+  <style>
+    /* Docs-only styles scoped to item-bank-components.html (never affects production CSS) */
+    .kit-swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.75rem; }
+    .kit-swatch { display: flex; flex-direction: column; border: 1px solid var(--ib-border); border-radius: var(--ib-radius); background: #fff; overflow: hidden; cursor: pointer; text-align: left; padding: 0; transition: border-color .14s ease, box-shadow .14s ease; }
+    .kit-swatch:hover { border-color: #93c5fd; box-shadow: 0 2px 8px rgba(15, 23, 42, .06); }
+    .kit-swatch-chip { height: 48px; width: 100%; border-bottom: 1px solid #eef2f6; }
+    .kit-swatch-meta { padding: 0.5rem 0.65rem; display: flex; flex-direction: column; gap: 0.1rem; }
+    .kit-swatch-name { font-size: 0.78rem; font-weight: 600; color: #111827; }
+    .kit-swatch-token { font-size: 0.7rem; font-family: var(--bs-font-monospace); color: #64748b; }
+    .kit-scale-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; }
+    .kit-radius-item { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+    .kit-radius-box { width: 64px; height: 44px; background: #eef4ff; border: 1.5px solid #2563eb; }
+    .kit-space-bar { height: 14px; background: #bfdbfe; border-radius: 3px; }
+    .kit-dodont-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1rem; }
+    .kit-dd-card { border: 1px solid var(--ib-border); border-radius: 8px; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+    .kit-dd-card-head { padding: 0.6rem 0.9rem; border-bottom: 1px solid #eef2f6; font-size: 0.8125rem; font-weight: 600; color: #111827; background: #fafbfc; }
+    .kit-dd-pair { display: grid; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 575.98px) { .kit-dd-pair { grid-template-columns: 1fr; } }
+    .kit-dd-col { padding: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+    .kit-dd-col + .kit-dd-col { border-left: 1px solid #eef2f6; }
+    .kit-dd-col.is-do { border-top: 3px solid #16a34a; }
+    .kit-dd-col.is-dont { border-top: 3px solid #dc2626; }
+    .kit-dd-label { font-size: 0.72rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .kit-dd-col.is-do .kit-dd-label { color: #15803d; }
+    .kit-dd-col.is-dont .kit-dd-label { color: #b91c1c; }
+    .kit-dd-stage { background: #f8fafc; border: 1px solid #eef2f6; border-radius: 6px; padding: 0.7rem; min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 0.4rem; }
+    .kit-dd-note { font-size: 0.75rem; color: #64748b; line-height: 1.4; margin: 0; }
+    .kit-code-bar { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid #eef2f6; }
+    .kit-code-pre { margin: 0.5rem 0 0; padding: 0.85rem 1rem; background: #0f172a; color: #e2e8f0; border-radius: 6px; font-size: 0.75rem; line-height: 1.5; max-height: 260px; overflow: auto; }
+    .kit-rules-drawer { margin-top: 0.65rem; border: 1px solid var(--ib-border); border-radius: 6px; background: #f8fafc; padding: 0.45rem 0.75rem; }
+    .kit-rules-drawer > summary { cursor: pointer; font-size: 0.78rem; font-weight: 600; color: #374151; list-style: none; display: flex; align-items: center; gap: 0.4rem; }
+    .kit-rules-drawer > summary::-webkit-details-marker { display: none; }
+    .kit-rules-drawer > summary::before { content: '\F285'; font-family: bootstrap-icons; font-size: 0.7rem; transition: transform .15s ease; }
+    .kit-rules-drawer[open] > summary::before { transform: rotate(90deg); }
+    .kit-rules-drawer[open] > summary { margin-bottom: 0.5rem; }
+    .kit-mini-table td, .kit-mini-table th { font-size: 0.8125rem; padding: 0.5rem 0.75rem; vertical-align: middle; }
+    /* Grouped View Mode (Option B: sticky left purpose sidebar) */
+    .kit-view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+    .kit-grouped-shell { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: start; }
+    .kit-grouped-nav { display: none; }
+    .kit-grouped-shell.is-grouped { grid-template-columns: 230px minmax(0, 1fr); }
+    .kit-grouped-shell.is-grouped .kit-grouped-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 1rem; background: #fff; border: 1px solid var(--ib-border); border-radius: 8px; padding: 0.5rem; }
+    .kit-group-btn { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; border: 0; border-radius: 6px; background: transparent; color: #374151; font-size: 0.8125rem; font-weight: 500; padding: 0.5rem 0.65rem; text-align: left; cursor: pointer; }
+    .kit-group-btn:hover { background: var(--ib-bg-subtle); color: #111827; }
+    .kit-group-btn.active { background: #eef4ff; color: #1d4ed8; font-weight: 600; }
+    .kit-group-count { font-size: 0.7rem; color: #64748b; font-weight: 500; }
+    .kit-group-btn.active .kit-group-count { color: #1d4ed8; }
+    @media (max-width: 991.98px) {
+      .kit-grouped-shell.is-grouped { grid-template-columns: 1fr; }
+      .kit-grouped-shell.is-grouped .kit-grouped-nav { position: static; flex-direction: row; flex-wrap: wrap; }
+      .kit-group-btn { width: auto; }
+    }
+  </style>
 </head>
 
 <body class="p-4">
@@ -33,6 +86,18 @@
         </button>
       </li>
       <li class="nav-item" role="presentation">
+        <button class="nav-link" id="foundations-tab" data-bs-toggle="tab" data-bs-target="#foundationsTabPane"
+          type="button" role="tab" aria-controls="foundationsTabPane" aria-selected="false">
+          <i class="bi bi-palette me-1"></i>Foundations
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="dodont-tab" data-bs-toggle="tab" data-bs-target="#dodontTabPane"
+          type="button" role="tab" aria-controls="dodontTabPane" aria-selected="false">
+          <i class="bi bi-check2-square me-1"></i>Do / Don't
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
         <button class="nav-link" id="typography-tab" data-bs-toggle="tab" data-bs-target="#typographyTabPane"
           type="button" role="tab" aria-controls="typographyTabPane" aria-selected="false">
           <i class="bi bi-type me-1"></i>Typography &amp; Scale
@@ -48,33 +113,229 @@
     </ul>
 
     <div class="tab-content" id="uiKitTabContent">
+      <!-- Foundations Tab (Atlassian-style visual tokens — click any card to copy token) -->
+      <div class="tab-pane fade" id="foundationsTabPane" role="tabpanel" aria-labelledby="foundations-tab">
+        <section class="showcase-section">
+          <h2 class="showcase-title">Color Tokens (Click to Copy)</h2>
+          <div class="kit-swatch-grid">
+            <button type="button" class="kit-swatch js-copy-token" data-token="var(--ib-primary)"><span class="kit-swatch-chip" style="background:#0d6efd;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Primary</span><span class="kit-swatch-token">--ib-primary · #0d6efd</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="#eef4ff"><span class="kit-swatch-chip" style="background:#eef4ff;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Active Surface</span><span class="kit-swatch-token">#eef4ff</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="#93c5fd"><span class="kit-swatch-chip" style="background:#93c5fd;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Active Border</span><span class="kit-swatch-token">#93c5fd</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="var(--ib-bg-subtle)"><span class="kit-swatch-chip" style="background:#f8fafc;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Subtle / Hover</span><span class="kit-swatch-token">--ib-bg-subtle · #f8fafc</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="var(--ib-border)"><span class="kit-swatch-chip" style="background:#dee2e6;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Border</span><span class="kit-swatch-token">--ib-border · #dee2e6</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="#16a34a"><span class="kit-swatch-chip" style="background:#16a34a;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Success / Ready</span><span class="kit-swatch-token">#16a34a</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="#d97706"><span class="kit-swatch-chip" style="background:#d97706;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Warning / Needs Fix</span><span class="kit-swatch-token">#d97706</span></span></button>
+            <button type="button" class="kit-swatch js-copy-token" data-token="#dc2626"><span class="kit-swatch-chip" style="background:#dc2626;"></span><span class="kit-swatch-meta"><span class="kit-swatch-name">Critical / Danger</span><span class="kit-swatch-token">#dc2626</span></span></button>
+          </div>
+        </section>
+
+        <section class="showcase-section">
+          <h2 class="showcase-title">Corner Radius &amp; Spacing Scale</h2>
+          <div class="row g-4">
+            <div class="col-md-5">
+              <div class="small fw-semibold text-dark mb-2">Radius</div>
+              <div class="kit-scale-row">
+                <div class="kit-radius-item"><div class="kit-radius-box" style="border-radius:4px;"></div><code class="small">4px</code><span class="text-secondary" style="font-size:11px;">Chips / inner badges</span></div>
+                <div class="kit-radius-item"><div class="kit-radius-box" style="border-radius:6px;"></div><code class="small">6px</code><span class="text-secondary" style="font-size:11px;">Buttons / inputs</span></div>
+                <div class="kit-radius-item"><div class="kit-radius-box" style="border-radius:8px;"></div><code class="small">8px</code><span class="text-secondary" style="font-size:11px;">Cards / menus / modals</span></div>
+              </div>
+            </div>
+            <div class="col-md-7">
+              <div class="small fw-semibold text-dark mb-2">Spacing Ruler</div>
+              <div class="d-flex flex-column gap-2">
+                <div class="d-flex align-items-center gap-3"><code style="width:40px;">4px</code><div class="kit-space-bar" style="width:20px;"></div><span class="small text-secondary">Chip gap</span></div>
+                <div class="d-flex align-items-center gap-3"><code style="width:40px;">8px</code><div class="kit-space-bar" style="width:40px;"></div><span class="small text-secondary">Toolbar / button gap</span></div>
+                <div class="d-flex align-items-center gap-3"><code style="width:40px;">12px</code><div class="kit-space-bar" style="width:60px;"></div><span class="small text-secondary">Sidebar inset</span></div>
+                <div class="d-flex align-items-center gap-3"><code style="width:40px;">16px</code><div class="kit-space-bar" style="width:80px;"></div><span class="small text-secondary">Card / section gap</span></div>
+                <div class="d-flex align-items-center gap-3"><code style="width:40px;">20px</code><div class="kit-space-bar" style="width:100px;"></div><span class="small text-secondary">Book Preview / AI Studio inset &amp; modal body</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="showcase-section">
+          <h2 class="showcase-title">Control State Matrix</h2>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0 kit-mini-table">
+              <thead class="table-light"><tr><th>Control</th><th>Default</th><th>Active / Open</th><th>Disabled</th></tr></thead>
+              <tbody>
+                <tr><td class="fw-medium">Primary button</td><td><button type="button" class="btn btn-sm btn-primary">Save</button></td><td><button type="button" class="btn btn-sm btn-primary active">Save</button></td><td><button type="button" class="btn btn-sm btn-primary" disabled>Save</button></td></tr>
+                <tr><td class="fw-medium">Secondary (<code>.ib-bulk-btn</code>)</td><td><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle">Actions</button></td><td><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle show">Actions</button></td><td><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle" disabled>Actions</button></td></tr>
+                <tr><td class="fw-medium">Scope filter pill</td><td><div class="ib-scope-nav"><button type="button" class="nav-link">Todo <span class="badge text-bg-secondary bg-opacity-25 text-dark">19</span></button></div></td><td><div class="ib-scope-nav"><button type="button" class="nav-link active">All <span class="badge">129</span></button></div></td><td><div class="ib-scope-nav"><button type="button" class="nav-link" disabled>Todo <span class="badge text-bg-secondary bg-opacity-25 text-dark">0</span></button></div></td></tr>
+                <tr><td class="fw-medium">Row menu (<code>.ib-row-menu-trigger</code>)</td><td><button type="button" class="btn btn-sm ib-row-menu-trigger" aria-label="Menu"><i class="bi bi-three-dots-vertical"></i></button></td><td><button type="button" class="btn btn-sm ib-row-menu-trigger show" aria-label="Menu"><i class="bi bi-three-dots-vertical"></i></button></td><td><button type="button" class="btn btn-sm ib-row-menu-trigger" disabled aria-label="Menu"><i class="bi bi-three-dots-vertical"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Do / Don't Visual Pattern Tab (Atlassian-style side-by-side cards) -->
+      <div class="tab-pane fade" id="dodontTabPane" role="tabpanel" aria-labelledby="dodont-tab">
+        <div class="kit-dodont-grid mb-4">
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">Context menu icons</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><div class="small d-flex flex-column gap-1"><span class="d-inline-flex align-items-center gap-2"><i class="bi bi-eye text-secondary"></i>View</span><span class="d-inline-flex align-items-center gap-2"><i class="bi bi-shield-check text-secondary"></i>Audit</span><span class="d-inline-flex align-items-center gap-2 text-danger"><i class="bi bi-trash3"></i>Remove</span></div></div>
+                <p class="kit-dd-note">Neutral icons; only destructive item is red after a divider.</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><div class="small d-flex flex-column gap-1"><span class="d-inline-flex align-items-center gap-2"><i class="bi bi-eye text-primary"></i>View</span><span class="d-inline-flex align-items-center gap-2"><i class="bi bi-shield-check text-success"></i>Audit</span><span class="d-inline-flex align-items-center gap-2"><i class="bi bi-bullseye text-danger"></i>Test prep</span></div></div>
+                <p class="kit-dd-note">Never use rainbow icons inside dropdown menus.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">Scope filter badge radius</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><div class="ib-scope-nav"><button type="button" class="nav-link active">All <span class="badge">129</span></button></div></div>
+                <p class="kit-dd-note"><code>4px</code> inner badge inside <code>6px</code> outer button; soft <code>#93c5fd</code> border.</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2" style="background:#e7f1ff;border:1px solid #0d6efd;color:#0a58ca;border-radius:6px;width:fit-content;">All <span class="badge rounded-pill text-bg-primary">129</span></button></div>
+                <p class="kit-dd-note">Never nest a <code>999px</code> capsule inside a <code>6px</code> button.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">Open dropdown trigger state</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle show" style="width:fit-content;">Actions</button></div>
+                <p class="kit-dd-note">Soft light hover/open surface (<code>.ib-bulk-btn.show</code>).</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><button type="button" class="btn btn-sm dropdown-toggle" style="width:fit-content;background:#6c757d;color:#fff;border:1px solid #6c757d;">More</button></div>
+                <p class="kit-dd-note">Avoid solid dark gray Bootstrap fill or vague "More" label.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">Bulk action bar</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><div class="d-inline-flex align-items-center gap-2"><span class="ib-selection-count">3 selected</span><span class="vr opacity-25"></span><button type="button" class="btn btn-sm btn-primary">Assign</button><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle">Actions</button></div></div>
+                <p class="kit-dd-note">Strict 2-button toolbar: primary + <code>Actions ▾</code>.</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><div class="d-inline-flex align-items-center flex-wrap gap-1"><button type="button" class="btn btn-sm btn-outline-secondary">Assign</button><button type="button" class="btn btn-sm btn-outline-secondary">View</button><button type="button" class="btn btn-sm btn-outline-secondary">Audit</button><button type="button" class="btn btn-sm btn-outline-secondary">More</button></div></div>
+                <p class="kit-dd-note">Avoid 4+ competing buttons crowding the header.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">Progress indicators</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><div class="small text-secondary mb-1">3 of 6 steps complete</div><div class="ib-step-progress"><div class="ib-step-progress-bar ib-pw-60"></div></div></div>
+                <p class="kit-dd-note">One live <code>6px</code> bar per view; plain text for macro step count.</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><div class="d-flex justify-content-between small"><span>Overall</span><strong>50%</strong></div><div class="ib-step-progress"><div class="ib-step-progress-bar ib-pw-40"></div></div><div class="d-flex justify-content-between small mt-1"><span>Task</span><strong>80%</strong></div><div class="ib-step-progress"><div class="ib-step-progress-bar ib-pw-80"></div></div></div>
+                <p class="kit-dd-note">Never stack competing percentages (50% vs 80%) or duplicate render bars.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kit-dd-card">
+            <div class="kit-dd-card-head">LO sub-objective metadata</div>
+            <div class="kit-dd-pair">
+              <div class="kit-dd-col is-do">
+                <span class="kit-dd-label"><i class="bi bi-check-circle-fill"></i>Do</span>
+                <div class="kit-dd-stage"><div class="d-flex align-items-center gap-2"><span class="ib-tag-chip ib-tag-neutral">O*NET</span><span class="ib-tag-chip ib-tag-neutral">Remember</span><span class="ib-status-dot-wrap" style="color:#15803d;font-size:.72rem;"><span class="ib-dot" style="background:#16a34a;"></span>High</span></div><span class="small text-secondary">Python fundamentals (full labels in tooltips)</span></div>
+                <p class="kit-dd-note">Neutral chips + single semantic dot + clean white expanded panel.</p>
+              </div>
+              <div class="kit-dd-col is-dont">
+                <span class="kit-dd-label"><i class="bi bi-x-circle-fill"></i>Don't</span>
+                <div class="kit-dd-stage"><div class="d-flex flex-wrap gap-1"><span class="badge border border-primary text-primary bg-white">O*NET</span><span class="badge border border-warning text-warning bg-white">ANALYZE</span><span class="badge border border-info text-info bg-white">NETWORK</span><span class="badge border border-success text-success bg-white">HIGH</span></div></div>
+                <p class="kit-dd-note">Never stack 4 rainbow ALL-CAPS borders in a narrow sidebar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="showcase-section">
+          <h2 class="showcase-title">Quick Behavioral Rules</h2>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0 kit-mini-table">
+              <thead class="table-light"><tr><th>Area</th><th>Rule</th></tr></thead>
+              <tbody>
+                <tr><td class="fw-medium">Workspace switcher</td><td>One capsule: <code>[ Item list | Book Preview | AI Studio ▾ ]</code>. Option B: closed/inactive neutral <code>#495057</code>, open-inactive neutral pressed <code>#e9ecef</code>, active exclusive <code>#eef4ff</code> + primary bold. Keep <code>AI Studio ▾</code> label when active.</td></tr>
+                <tr><td class="fw-medium">Uniform toolbar height</td><td>Every interactive control sharing a toolbar row (<code>.ib-scope-nav .nav-link</code>, <code>.form-select</code>, <code>.form-control</code>, <code>.ib-bulk-btn</code>, dropdown triggers, action buttons) must use exact <code>height: 2rem</code> (<code>32px</code>).</td></tr>
+                <tr><td class="fw-medium">Default lesson &amp; header</td><td>Item list loads with parent Lesson <code>1. Introduction</code> selected (not sub-topic <code>1.1</code>). Header format: <code>Lesson 1: Introduction</code> (parent) or <code>Lesson 1: Introduction • 1.1 About Python</code> (sub-topic).</td></tr>
+                <tr><td class="fw-medium">Sidebar count pills</td><td>Only <code>.active-chapter</code> gets the blue count pill (<code>#cfe2ff</code>) and blue dots tint. Expanding an unselected chapter keeps its badge neutral gray.</td></tr>
+                <tr><td class="fw-medium">Single-line topbar</td><td>All 6 panes merge into one <code>52px</code> <code>.ib-preview-topbar</code> (<code>20px</code> inset, truncated <code>&lt;Tool&gt;: &lt;Lesson&gt;</code> with hover <code>title</code> only when truncated). No count badges on Videos or Images topbars.</td></tr>
+                <tr><td class="fw-medium">Book inset</td><td>All 6 panes align strictly to <code>20px</code> (<code>1.25rem</code>) left/right matching <code>.ib-preview-topbar</code>.</td></tr>
+                <tr><td class="fw-medium">Audiobook controls</td><td>Quiet <code>.ab-usage-chip</code> (<code>1,450 token · $0.02</code>, opaque top Bootstrap tooltip + click breakdown) | <code>.ib-audit-mode-switch</code> <code>[Narration | Audit]</code> | <code>⋮</code> — all <code>32px</code> tall.</td></tr>
+                <tr><td class="fw-medium">Videos &amp; Images bars</td><td>Videos: <code>All activities ▾</code> · <code>All states ▾</code> · <code>Search GUID or text</code> (<code>190px</code>, far right; no count). Images: <code>☑ ▾</code> left when ready; right swaps <code>Refresh + ?</code> ↔ <code>N selected × | Save | Actions ▾</code>.</td></tr>
+                <tr><td class="fw-medium">Analysis entry &amp; bulk</td><td>Open unselected in pane <em>and</em> sidebar (<code>body.analysis-workspace-active:not(.analysis-lesson-selected)</code>); show <code>Browse lessons</code> only on Skill Profile or collapsed sidebar. No duplicate <code>Analyzed items</code> row, no search input, no section count badge. Toolbar swaps in place to <code>N selected × | Create | Reject</code> (<code>Create</code> works for Not created, Rejected, and Created → recreate same GUID + bump version; show <code>(N)</code> only for partial counts).</td></tr>
+                <tr><td class="fw-medium">Type filters</td><td>Compute counts dynamically; hide <code>Knowledge checks</code> only when count is <code>0</code>. Never hide other filters.</td></tr>
+                <tr><td class="fw-medium">Row chip removal</td><td>Confirm <code>Read ×</code>, <code>EO ×</code>, and <code>LO ×</code> via 420px <code>#removeActivityConfirmModal</code> (<code>ID:&lt;GUID&gt;</code>, <code>Cancel</code> / <code>Remove</code>).</td></tr>
+                <tr><td class="fw-medium">Tooltips</td><td><code>placement: 'top'</code>, fallback <code>['bottom']</code> only, opaque <code>#1e293b</code>, <code>300px</code> max width — never sideways over sibling chips; never use raw browser <code>title</code> when a Bootstrap tooltip fits.</td></tr>
+                <tr><td class="fw-medium">Scrollable modals</td><td>Use <code>display: block</code> on height-capped <code>.list-group</code> + <code>flex: 0 0 auto</code> on rows so rows never collapse.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
       <div class="tab-pane fade show active" id="componentsTabPane" role="tabpanel" aria-labelledby="components-tab">
+
+        <!-- View Mode Toggle: All scroll | Grouped (sticky left sidebar nav) -->
+        <div class="kit-view-bar">
+          <div class="small text-secondary" id="kitViewSummary">Showing all 12 component sections.</div>
+          <div class="ib-sidebar-segmented" role="group" aria-label="Components view mode">
+            <button type="button" class="btn sidebar-segment-btn active" id="kitViewAllBtn" aria-pressed="true">
+              <i class="bi bi-view-list me-1" aria-hidden="true"></i>All scroll
+            </button>
+            <button type="button" class="btn sidebar-segment-btn" id="kitViewGroupedBtn" aria-pressed="false">
+              <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>Grouped
+            </button>
+          </div>
+        </div>
+
+        <div class="kit-grouped-shell" id="kitGroupedShell">
+          <nav class="kit-grouped-nav" id="kitGroupedNav" aria-label="Component groups by purpose"></nav>
+          <div id="kitSectionsHost" class="min-w-0">
 
         <!-- 1. Mode Switcher & Task Actions -->
         <section class="showcase-section">
-          <h2 class="showcase-title">1. Mode Switcher &amp; Task Actions (Click to Switch Mode or Open Menus)</h2>
+          <h2 class="showcase-title">1. Mode Switcher &amp; Workspace Capsule</h2>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-baseline gap-2 flex-wrap">
               <div class="ib-page-title mb-0">Item Bank Workspace</div>
             </div>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <button type="button" class="btn btn-sm text-secondary js-toast-action" data-msg="Opened Assessment">
-                <i class="bi bi-clipboard-check me-1"></i>Assessment
-              </button>
-
-              <div class="ib-mode-switcher" role="group" aria-label="Workspace mode">
-                <button type="button" class="btn active js-mode-btn"><i
-                    class="bi bi-grid-3x3-gap me-1"></i>Items</button>
-                <div class="dropdown">
-                  <button id="bookModeBtn" type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown"><i
-                      class="bi bi-book me-1"></i>Book</button>
-                  <ul class="dropdown-menu dropdown-menu-end ib-context-menu">
-                    <li><a class="dropdown-item active js-book-opt" data-label="Book" href="#">Book</a></li>
-                    <li><a class="dropdown-item js-book-opt" data-label="Interactive Lessons" href="#">Interactive
-                        Lessons</a></li>
-                  </ul>
-                </div>
+            <div class="ib-mode-switcher" role="group" aria-label="Workspace view">
+              <button type="button" class="btn active js-mode-btn"><i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i><span>Item list</span></button>
+              <button type="button" class="btn js-preview-mode-btn"><i class="bi bi-eye me-1" aria-hidden="true"></i><span>Book Preview</span></button>
+              <div class="vr my-1 opacity-25" aria-hidden="true"></div>
+              <div class="dropdown">
+                <button id="bookModeBtn" type="button" class="btn ib-ai-studio-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-stars" aria-hidden="true"></i><span>AI Studio</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end ib-context-menu">
+                  <li><a class="dropdown-item js-book-opt" data-label="Analysis" href="#"><i class="bi bi-bar-chart-line"></i><span>Analysis</span></a></li>
+                  <li><a class="dropdown-item js-book-opt" data-label="Slides" href="#"><i class="bi bi-tv"></i><span>Slides</span></a></li>
+                  <li><a class="dropdown-item js-book-opt" data-label="Audiobook" href="#"><i class="bi bi-headphones"></i><span>Audiobook</span></a></li>
+                  <li><a class="dropdown-item js-book-opt" data-label="Images" href="#"><i class="bi bi-images"></i><span>Images</span></a></li>
+                  <li><a class="dropdown-item js-book-opt" data-label="Videos" href="#"><i class="bi bi-camera-video"></i><span>Videos</span></a></li>
+                </ul>
               </div>
             </div>
           </div>
@@ -89,25 +350,25 @@
               <li class="nav-item">
                 <button type="button" class="nav-link active js-scope-pill"><i
                     class="bi bi-collection text-secondary"></i>All items <span
-                    class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">683</span></button>
+                    class="badge text-bg-secondary bg-opacity-25 text-dark">683</span></button>
               </li>
               <li class="nav-item">
                 <button type="button" class="nav-link js-scope-pill"><i
                     class="bi bi-dash-circle text-secondary"></i>Unassigned <span
-                    class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">75</span></button>
+                    class="badge text-bg-secondary bg-opacity-25 text-dark">75</span></button>
               </li>
               <li class="nav-item">
                 <button type="button" class="nav-link js-scope-pill" data-bs-toggle="tooltip"
                   data-bs-title="Items that need to be tagged">
                   <i class="bi bi-tags text-secondary"></i>Todo <span
-                    class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">12</span>
+                    class="badge text-bg-secondary bg-opacity-25 text-dark">12</span>
                 </button>
               </li>
               <li class="nav-item">
                 <button type="button" class="nav-link js-scope-pill" data-bs-toggle="tooltip"
                   data-bs-title="Items with comments to review">
                   <i class="bi bi-chat-left-text text-secondary"></i>Commented <span
-                    class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">4</span>
+                    class="badge text-bg-secondary bg-opacity-25 text-dark">4</span>
                 </button>
               </li>
             </ul>
@@ -1228,16 +1489,46 @@
         </section>
 
         <section class="showcase-section">
-          <h2 class="showcase-title">10. Shared Book Workspace Top Bar (<code>.ib-preview-topbar</code>) &amp; Section
+          <h2 class="showcase-title">10. Shared Workspace Top Bar (<code>.ib-preview-topbar</code>) &amp; Section
             Meta Bar (<code>.ib-section-meta-bar</code>)</h2>
           <div class="row g-4 align-items-start">
             <div class="col-12">
               <div class="border rounded bg-white overflow-hidden" id="kitPreviewShowcaseCard">
                 <header class="ib-preview-topbar" id="kitPreviewTopbar">
                   <div class="ib-preview-topbar-left">
+                    <div id="kitTopbarImgSelect" class="d-none align-items-center gap-1 flex-shrink-0 me-1">
+                      <input class="form-check-input m-0" type="checkbox" aria-label="Select all visible images">
+                      <i class="bi bi-caret-down-fill text-secondary" style="font-size:10px;" aria-hidden="true"></i>
+                    </div>
+                    <span class="ib-preview-topbar-title text-secondary fw-medium" id="kitPreviewModePrefix">Preview</span>
+                    <span class="ib-preview-topbar-title text-secondary fw-normal" aria-hidden="true">:</span>
                     <h3 class="ib-preview-topbar-title">Introduction</h3>
                   </div>
                   <div class="ib-preview-topbar-right">
+                    <div id="kitTopbarAnalysisSlot" class="d-none align-items-center">
+                      <button type="button" class="btn btn-sm btn-primary" style="height:2rem;">Analyze lesson <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div id="kitTopbarAudioSlot" class="d-none align-items-center gap-2">
+                      <span class="ab-usage-chip d-inline-flex align-items-center gap-1" style="height:2rem;padding:0 .6rem;border-radius:var(--ib-radius);background:#f8fafc;color:#475569;font-size:var(--ib-fs-meta);font-weight:500;"><i class="bi bi-coin" aria-hidden="true"></i>1,450 token · $0.02</span>
+                      <div class="vr my-1 opacity-25" aria-hidden="true"></div>
+                      <div class="ib-audit-mode-switch" style="height:2rem;align-items:stretch;">
+                        <button type="button" class="ib-audit-mode-btn active" style="padding:0 .7rem;">Narration</button>
+                        <button type="button" class="ib-audit-mode-btn" style="padding:0 .7rem;">Audit</button>
+                      </div>
+                      <button type="button" class="btn ib-row-menu-trigger" style="width:2rem;height:2rem;" aria-label="Audiobook actions"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+                    </div>
+                    <div id="kitTopbarImagesSlot" class="d-none align-items-center gap-2">
+                      <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn" style="height:2rem;"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn" style="height:2rem;" aria-label="Help"><i class="bi bi-question-circle" aria-hidden="true"></i></button>
+                    </div>
+                    <div id="kitTopbarVideosSlot" class="d-none align-items-center gap-2">
+                      <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle" style="height:2rem;">All activities</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle" style="height:2rem;">All states</button>
+                      <div class="position-relative" style="width:190px;">
+                        <i class="bi bi-search text-secondary position-absolute top-50 translate-middle-y" style="left:10px;font-size:.8rem;" aria-hidden="true"></i>
+                        <input type="text" class="form-control form-control-sm ib-form-control" style="padding-left:30px;height:2rem;" placeholder="Search GUID or text" aria-label="Search videos">
+                      </div>
+                    </div>
                     <button type="button" class="ib-preview-toggle-btn" id="kitToggleSectionDetailsBtn"
                       aria-pressed="false" aria-label="Show section details" title="Show section details">
                       <i class="bi bi-sliders2" aria-hidden="true"></i>
@@ -1307,23 +1598,17 @@
                       data-view="Audiobook">Audiobook</button>
                     <button type="button" class="btn btn-outline-secondary js-kit-book-view"
                       data-view="Images">Images</button>
+                    <button type="button" class="btn btn-outline-secondary js-kit-book-view"
+                      data-view="Videos">Videos</button>
                   </div>
                 </div>
               </div>
             </div>
             <div class="col-12">
               <div class="p-3 border rounded bg-light small text-secondary">
-                <div class="fw-semibold text-dark mb-1">Book Workspace Header &amp; Section Meta Bar Rules:</div>
+                <div class="fw-semibold text-dark mb-1">Workspace Header &amp; Section Meta Bar Rules:</div>
                 <ul class="mb-0 ps-3">
-                  <li><strong>Top Workspace Bar (<code>.ib-preview-topbar</code>):</strong> Shared across all 6 Book
-                    views (<strong>Preview</strong>, <strong>Analysis</strong>, <strong>Slides</strong>,
-                    <strong>Audiobook</strong>, <strong>Images</strong>, <strong>Videos</strong>). Shows only the Lesson
-                    title on the left, plus
-                    the icon-only sliders toggle (<code>.ib-preview-toggle-btn</code>) and <strong>Authoring | Learner
-                      Preview</strong> switcher on the right (Preview only). Other options show only their relevant
-                    header actions; do not repeat the Book option title inside the workspace. <em>No Preview badge, no
-                      Level badge, no
-                      GUID, and no comment button in the top bar.</em>
+                  <li><strong>Top Workspace Bar (<code>.ib-preview-topbar</code>):</strong> Single-line <code>52px</code> merged header shared across all 6 views (<strong>Preview</strong>, <strong>Analysis</strong>, <strong>Slides</strong>, <strong>Audiobook</strong>, <strong>Images</strong>, <strong>Videos</strong>) at <code>20px</code> inset. Left shows truncated <code>&lt;Tool&gt;: &lt;Lesson&gt;</code> (hover <code>title</code> only when truncated; no count badges on Videos or Images); right holds strictly <code>32px</code> (<code>2rem</code>) controls: <strong>Preview</strong> sliders + <strong>Authoring | Learner Preview</strong>; <strong>Analysis</strong> <code>Analyze lesson →</code> (with <code>.analyzed-toolbar</code> below: <code>All sections / All types / Reset</code> left, status pills right, swapping in place to <code>N selected × | Create | Reject</code>); <strong>Audiobook</strong> quiet <code>.ab-usage-chip</code> (<code>1,450 token · $0.02</code>, opaque top tooltip + click modal) | <code>[Narration | Audit]</code> | <code>⋮</code>; <strong>Images</strong> <code>☑ ▾</code> left when ready and right swapping <code>Refresh + ?</code> ↔ <code>N selected × | Save | Actions ▾</code>; <strong>Videos</strong> <code>All activities ▾</code> · <code>All states ▾</code> · <code>Search GUID or text</code> (<code>190px</code>, far right).
                   </li>
                   <li><strong>Slides authoring:</strong> Use the shared gallery, bounded objective checklist, five tool
                     tabs, visual motion previews and the existing neutral/blue selected states. Show one
@@ -1331,7 +1616,7 @@
                     actions in the shared three-dot menu. Slide image rows use a thumbnail and single-line title; omit
                     routine image status labels. Show only temporary loading or actionable error/update feedback and the
                     overall ready count. Design contains the theme gallery only (no layout selector). Use the existing
-                    Book workspace without a nested card, a compact toolbar with 4px vertical padding (Preview, Save,
+                    AI Studio / Book Preview without a nested card, a compact toolbar with 4px vertical padding (Preview, Save,
                     overflow), and hide the shared reading-preview footer in Slides. Add/Replace image uses the shared
                     dropdown and URL form modal; destructive removal uses the shared confirmation. Use the shared 500px
                     progress modal with five compact steps for script generation, three inline steps for prompts, a
@@ -1367,37 +1652,547 @@
           </div>
         </section>
         <section class="showcase-section">
-          <h2 class="showcase-title">Videos · Book workspace</h2>
-          <ul class="mb-0 ps-3">
-            <li>Standard <code>.ib-item-row</code> list matching Item Bank: left <code>.ib-row-index-col</code>
-              (<code>1.</code> + borderless 10px <code>ID:&lt;guid&gt;</code> with copy on click and creator/timestamp
-              tooltip), middle <code>.ib-item-title</code> + <code>.ib-tag-activity</code> badge, and right-aligned
-              status dot + single neutral <strong>Open</strong> button. No bulk checkboxes or extra badges.</li>
-            <li>Use one neutral <strong>Open</strong> action for every GUID; automatically restore an existing draft or
-              attached video. Only Present rows show a compact 80 &times; 45 px playable thumbnail right beside the
-              fixed-width <span class="ib-status-dot-wrap ib-status-created"><span
-                  class="ib-dot ib-dot-created"></span>Present</span> / <span
-                class="ib-status-dot-wrap ib-status-not-created"><span class="ib-dot ib-dot-not-created"></span>Not
-                present</span> + <strong>Open</strong> columns so all titles, status dots, and Open buttons remain
-              aligned. Drafts do not replace an attached video.</li>
-            <li>Use the shared Book header and curriculum selection; the Videos listing has no separate lesson filter.
-              Retain activity and video-state dropdowns, search and refresh.</li>
-            <li>Open in the fullscreen shared modal and restore the existing draft/configuration. Use three columns:
-              wider left Step 1 Visual source library (shared native multi-file picker, upload limits, per-file Trim, Replace, Remove, image duration and reorder), flexible central narration configuration, combined preview and vertical generated scenes, compact right
-              workflow (Visual source, Narration script, Timed voiceover, Render MP4, Upload to GCP, Save video).
-              Reuse <code>.ib-scope-nav</code> selected and hover states; all six workflow stages remain visible and clickable. Prerequisites gate execution, not inspection; clicking a pending stage exposes its required previous step without switching the editor or interrupting playback. Select a source or scene to navigate the combined preview and edit its narration; seeking on a timeline segment must not change the active workflow stage. Keep scene selection distinct from the playback highlight.
-              Only the active operation shows progress. Each stage has a shared icon disclosure button; Expand all / Collapse all controls all six breakdowns. Multiple breakdowns can remain open; distinguish pending, completed, optional, skipped and failed/stopped tasks. Gemini usage stays independently collapsed. The right panel contains workflow navigation and processing breakdown only. All generation, voiceover, render, upload, save and job controls appear in the centre beside their relevant content. Auto-advance successful stages; no generic Next buttons. Revisiting a completed stage exposes its relevant centre actions. Render, upload and save are separate, with the GCP URL field only on the upload stage/direct URL path. Save shows the validated URL read-only with Edit URL returning to Upload. Keep the voice selector compact with accessible Play/Stop sample icon control and separate scene timing warnings from filenames.
-              No duplicate top stepper or sticky bottom action bar. Stack the columns at narrow widths.</li>
-            <li>Trim opens the shared 800px modal: real filmstrip, draggable and keyboard-accessible handles, start/end fields,
-              range removal, labelled Undo (left return arrow), Reset and Cancel/Apply. Attach a full-width transport bar to the bottom of the preview, with Play and edited elapsed/total clock anchored left, Mute anchored right, and shared mini icon buttons. Use the filmstrip as the source-time seek surface, with a distinct playhead and contextual source-time readout. Keep consistent timestamp precision and omit the standalone duration field. Preview playback uses kept segments; intentional seeking outside them is labelled Outside selection. Clarify unchanged Apply when reopening an already-applied trim. Keep upload limits with the media list. Put Smart trim under Narration settings, visible only when videos exist. Cap preview size and make duration inputs compact.
-              Reject empty edits; preserve the existing attachment. Use shared three-dot actions for media and scenes (floating menus use fixed positioning and the fullscreen modal boundary, never clipped by a scrollable list),
-              and shared bounded dropdowns for compact AI voice before script generation, source audio (Keep original audio / Extract narration / Replace with AI voice), and an intrinsically sized aspect ratio dropdown. Start the centre with grouped narration settings, then Generate script, then the aligned combined player and timeline, followed by a vertical scene list (one thumbnail and editable narration per scene, with explicit duration Apply/Cancel). Collapse settings after a valid script; place Generate timed voiceover below the scenes. Add the synchronized audio track after voiceover; only show timeline legends for exceptional effects. Preserve original source media.</li>
-            <li>After script generation, select output aspect ratio and crop individual timed scenes in the shared 800px modal.
-              Show a single interactive fixed-ratio crop frame with dimmed exterior, Fit/Fill, drag/keyboard positioning, compact zoom, optional precise position, Reset, Cancel and Apply.
-              Crop is non-destructive and affects rendered framing only; preserve the source, script and voiceover.
-              Invalidate outdated render/save results; retain the existing attachment until explicitly replaced.</li>
-          </ul>
+          <h2 class="showcase-title">11. Videos · AI Studio</h2>
+
+          <!-- Live specimen rows -->
+          <div class="border rounded-2 bg-white overflow-hidden mb-3">
+            <div class="ib-item-row align-items-center" style="padding: 12px 20px;">
+              <div class="d-flex align-items-start gap-3 min-w-0 flex-grow-1">
+                <div class="ib-row-index-col flex-shrink-0">
+                  <div class="ib-row-num">1.</div>
+                  <button type="button" class="btn btn-link ib-row-id ib-guid-copy p-0 mt-1 js-copy-guid" data-guid="08skF">ID:08skF</button>
+                </div>
+                <div class="min-w-0 flex-grow-1">
+                  <div class="ib-item-title text-truncate">Introduction to Python</div>
+                  <div class="mt-1"><span class="ib-tag-chip ib-tag-activity"><i class="bi bi-book" aria-hidden="true"></i>Lesson</span></div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                <div class="rounded-1 border d-flex align-items-center justify-content-center text-secondary bg-light" style="width:80px;height:45px;" title="80 × 45 px playable thumbnail">
+                  <i class="bi bi-play-fill fs-5" aria-hidden="true"></i>
+                </div>
+                <span class="ib-status-dot-wrap ib-status-created" style="min-width:90px;"><span class="ib-dot ib-dot-created"></span>Present</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn js-toast-action" data-msg="Opened Video Studio for 08skF">Open</button>
+              </div>
+            </div>
+            <div class="ib-item-row align-items-center" style="padding: 12px 20px; border-bottom: 0;">
+              <div class="d-flex align-items-start gap-3 min-w-0 flex-grow-1">
+                <div class="ib-row-index-col flex-shrink-0">
+                  <div class="ib-row-num">2.</div>
+                  <button type="button" class="btn btn-link ib-row-id ib-guid-copy p-0 mt-1 js-copy-guid" data-guid="04Eca">ID:04Eca</button>
+                </div>
+                <div class="min-w-0 flex-grow-1">
+                  <div class="ib-item-title text-truncate">Variables &amp; Data Types</div>
+                  <div class="mt-1"><span class="ib-tag-chip ib-tag-activity"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Section</span></div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                <span class="ib-status-dot-wrap ib-status-not-created" style="min-width:90px;"><span class="ib-dot ib-dot-not-created"></span>Not present</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn js-toast-action" data-msg="Opened Video Studio for 04Eca">Open</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-card visual architecture summary -->
+          <div class="row g-2 mb-2">
+            <div class="col-md-3 col-6">
+              <div class="border rounded-2 bg-light p-2 h-100">
+                <div class="small fw-semibold text-dark mb-1">Listing row</div>
+                <div class="text-secondary" style="font-size:12px;">No checkboxes · <code>80×45px</code> thumbnail only when <strong>Present / In review</strong> · single neutral <strong>Open</strong>.</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="border rounded-2 bg-light p-2 h-100">
+                <div class="small fw-semibold text-dark mb-1">3-column studio</div>
+                <div class="text-secondary" style="font-size:12px;">Left: Visual source + Preview · Center: Stages 2–6 · Right: Workflow rail (1–6).</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="border rounded-2 bg-light p-2 h-100">
+                <div class="small fw-semibold text-dark mb-1">Trim &amp; Crop modals</div>
+                <div class="text-secondary" style="font-size:12px;">Shared <code>800px .ib-modal</code> · non-destructive · <strong>Undo / Reset / Cancel / Apply</strong>.</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6">
+              <div class="border rounded-2 bg-light p-2 h-100">
+                <div class="small fw-semibold text-dark mb-1">Progress rule</div>
+                <div class="text-secondary" style="font-size:12px;">One live bar per view: right drawer (Steps 1–3) or main banner (Render, right shows <code>Running · X%</code>).</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="kit-rules-drawer">
+            <summary>Detailed Videos spec notes (6)</summary>
+            <div class="small text-secondary">
+              <ul class="mb-0 ps-3 d-flex flex-column gap-2">
+                <li>Standard <code>.ib-item-row</code> list matching Item Bank: left <code>.ib-row-index-col</code>
+                  (<code>1.</code> + borderless 10px <code>ID:&lt;guid&gt;</code> with copy on click and creator/timestamp
+                  tooltip), middle <code>.ib-item-title</code> + <code>.ib-tag-activity</code> badge, and right-aligned
+                  status dot + single neutral <strong>Open</strong> button. No bulk checkboxes or extra badges.</li>
+                <li>Use one neutral <strong>Open</strong> action for every GUID; automatically restore an existing draft or
+                  attached video. Only Present rows show a compact 80 &times; 45 px playable thumbnail right beside the
+                  fixed-width <span class="ib-status-dot-wrap ib-status-created"><span
+                      class="ib-dot ib-dot-created"></span>Present</span> / <span
+                    class="ib-status-dot-wrap ib-status-not-created"><span class="ib-dot ib-dot-not-created"></span>Not
+                    present</span> + <strong>Open</strong> columns so all titles, status dots, and Open buttons remain
+                  aligned. Drafts do not replace an attached video.</li>
+                <li>Use the shared Book header and curriculum selection; the Videos listing has no separate lesson filter.
+                  Retain activity and video-state dropdowns, search and refresh.</li>
+                <li>Open in the fullscreen shared modal and restore the existing draft/configuration. Use three columns:
+                  wider left Step 1 Visual source library (shared native multi-file picker, upload limits, per-file Trim, Replace, Remove, image duration and reorder), flexible central narration configuration, combined preview and vertical generated scenes, compact right
+                  workflow (Visual source, Narration script, Timed voiceover, Render MP4, Upload to GCP, Save video).
+                  Reuse <code>.ib-scope-nav</code> selected and hover states; all six workflow stages remain visible and clickable. Prerequisites gate execution, not inspection; clicking a pending stage exposes its required previous step without switching the editor or interrupting playback. Select a source or scene to navigate the combined preview and edit its narration; seeking on a timeline segment must not change the active workflow stage. Keep scene selection distinct from the playback highlight.
+                  Only the active operation shows progress. Each stage has a shared icon disclosure button; Expand all / Collapse all controls all six breakdowns. Multiple breakdowns can remain open; distinguish pending, completed, optional, skipped and failed/stopped tasks. Gemini usage stays independently collapsed. The right panel contains workflow navigation and processing breakdown only. All generation, voiceover, render, upload, save and job controls appear in the centre beside their relevant content. Auto-advance successful stages; no generic Next buttons. Revisiting a completed stage exposes its relevant centre actions. Render, upload and save are separate, with the GCP URL field only on the upload stage/direct URL path. Save shows the validated URL read-only with Edit URL returning to Upload. Keep the voice selector compact with accessible Play/Stop sample icon control and separate scene timing warnings from filenames.
+                  No duplicate top stepper or sticky bottom action bar. Stack the columns at narrow widths.</li>
+                <li>Trim opens the shared 800px modal: real filmstrip, draggable and keyboard-accessible handles, start/end fields,
+                  range removal, labelled Undo (left return arrow), Reset and Cancel/Apply. Attach a full-width transport bar to the bottom of the preview, with Play and edited elapsed/total clock anchored left, Mute anchored right, and shared mini icon buttons. Use the filmstrip as the source-time seek surface, with a distinct playhead and contextual source-time readout. Keep consistent timestamp precision and omit the standalone duration field. Preview playback uses kept segments; intentional seeking outside them is labelled Outside selection. Clarify unchanged Apply when reopening an already-applied trim. Keep upload limits with the media list. Put Smart trim under Narration settings, visible only when videos exist. Cap preview size and make duration inputs compact.
+                  Reject empty edits; preserve the existing attachment. Use shared three-dot actions for media and scenes (floating menus use fixed positioning and the fullscreen modal boundary, never clipped by a scrollable list),
+                  and shared bounded dropdowns for compact AI voice before script generation, source audio (Keep original audio / Extract narration / Replace with AI voice), and an intrinsically sized aspect ratio dropdown. Start the centre with grouped narration settings, then Generate script, then the aligned combined player and timeline, followed by a vertical scene list (one thumbnail and editable narration per scene, with explicit duration Apply/Cancel). Collapse settings after a valid script; place Generate timed voiceover below the scenes. Add the synchronized audio track after voiceover; only show timeline legends for exceptional effects. Preserve original source media.</li>
+                <li>After script generation, select output aspect ratio and crop individual timed scenes in the shared 800px modal.
+                  Show a single interactive fixed-ratio crop frame with dimmed exterior, Fit/Fill, drag/keyboard positioning, compact zoom, optional precise position, Reset, Cancel and Apply.
+                  Crop is non-destructive and affects rendered framing only; preserve the source, script and voiceover.
+                  Invalidate outdated render/save results; retain the existing attachment until explicitly replaced.</li>
+              </ul>
+            </div>
+          </details>
         </section>
+
+        <!-- 12. Shared Patterns & Primitives (all missing .ib-* classes & reusable patterns from item-bank.html) -->
+        <section class="showcase-section">
+          <h2 class="showcase-title">12. Shared Patterns &amp; Primitives</h2>
+
+          <div class="row g-3">
+            <!-- Empty state -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Empty state (<code>.empty-state-avatar</code>)</div>
+                <div class="d-flex flex-column align-items-center justify-content-center text-center py-3 px-2 bg-light rounded-2">
+                  <div class="empty-state-avatar mb-2"><i class="bi bi-funnel text-secondary fs-5" aria-hidden="true"></i></div>
+                  <div class="fw-semibold text-dark small mb-1">Select appropriate lessons and filters to show data</div>
+                  <div class="text-secondary" style="font-size:12px;">Choose a lesson from the sidebar to load its content.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dark floating action dock -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100 d-flex flex-column justify-content-between">
+                <div class="small fw-semibold text-dark mb-2">Floating bottom dock (editor / course overview)</div>
+                <div class="d-flex justify-content-end">
+                  <div class="d-inline-flex align-items-center gap-1 rounded-2 px-2 py-1" style="background:#212529;color:#f8f9fa;box-shadow:0 8px 20px rgba(15,23,42,.22);">
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 d-inline-flex align-items-center gap-1 js-toast-action" data-msg="Audit"><i class="bi bi-card-checklist" aria-hidden="true"></i><span style="font-size:12px;">Audit</span></button>
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 d-inline-flex align-items-center gap-1 js-toast-action" data-msg="Saved"><i class="bi bi-floppy" aria-hidden="true"></i><span style="font-size:12px;">Save</span></button>
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 d-inline-flex align-items-center gap-1 js-toast-action" data-msg="Save As"><i class="bi bi-files" aria-hidden="true"></i><span style="font-size:12px;">Save As</span></button>
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 d-inline-flex align-items-center gap-1 js-toast-action" data-msg="Layout"><i class="bi bi-layout-split" aria-hidden="true"></i><span style="font-size:12px;">Layout</span></button>
+                  </div>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Sentence case; reserve <code>80px</code> bottom scroll padding so content is never covered.</div>
+              </div>
+            </div>
+
+            <!-- Bounded single-select (.ib-modal-select) -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Bounded select (<code>.ib-checklist-dd.ib-modal-select</code>)</div>
+                <label class="ib-form-label" for="kitBoundedSelectBtn">Sub type</label>
+                <div class="dropdown ib-checklist-dd ib-modal-select w-100">
+                  <select class="form-select form-select-sm ib-modal-native-select" tabindex="-1" aria-hidden="true">
+                    <option selected>Paragraph</option>
+                    <option>Note</option>
+                    <option>Key fact</option>
+                  </select>
+                  <button type="button" id="kitBoundedSelectBtn" class="form-select form-select-sm ib-checklist-btn ib-form-control text-start" data-bs-toggle="dropdown" aria-expanded="false">Paragraph</button>
+                  <ul class="dropdown-menu ib-context-menu ib-checklist-menu w-100">
+                    <li><button type="button" class="dropdown-item active js-toast-action" data-msg="Selected: Paragraph">Paragraph</button></li>
+                    <li><button type="button" class="dropdown-item js-toast-action" data-msg="Selected: Note">Note</button></li>
+                    <li><button type="button" class="dropdown-item js-toast-action" data-msg="Selected: Key fact">Key fact</button></li>
+                  </ul>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Hidden <code>.ib-modal-native-select</code> keeps form value/change events synced.</div>
+              </div>
+            </div>
+
+            <!-- 2-tab modal pattern -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">2-tab modal header &amp; footer (<code>.ib-sidebar-segmented</code>)</div>
+                <div class="ib-sidebar-segmented w-100 mb-2" role="tablist" aria-label="Source modal mode sample">
+                  <button type="button" class="btn sidebar-segment-btn active flex-fill">Export / Edit</button>
+                  <button type="button" class="btn sidebar-segment-btn flex-fill">Import</button>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                  <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn">Cancel</button>
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn">Edit source <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i></button>
+                    <button type="button" class="btn btn-sm btn-primary dropdown-toggle">Download</button>
+                  </div>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Used by <code>#exportImportSourceModal</code> — one primary button per tab.</div>
+              </div>
+            </div>
+
+            <!-- Fullscreen modal + 1080px GUID picker row -->
+            <div class="col-12">
+              <div class="border rounded-2 bg-white p-3">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <div class="small fw-semibold text-dark">Read-only GUID picker row (<code>#blGuidPickerModal</code> · <code>1080px</code>) &amp; <code>.ib-modal-fullscreen</code></div>
+                  <span class="ib-tag-chip ib-tag-neutral">Fullscreen: <code>.ib-modal.ib-modal-fullscreen .modal-fullscreen</code></span>
+                </div>
+                <div class="border rounded-2 overflow-hidden">
+                  <label class="d-flex align-items-start gap-3 p-3 mb-0 bg-white" style="cursor:pointer;">
+                    <div class="d-flex align-items-center gap-2 pe-3 border-end flex-shrink-0" style="width:104px;">
+                      <input class="form-check-input m-0 flex-shrink-0" type="checkbox" checked>
+                      <div class="d-flex flex-column lh-sm">
+                        <span class="ib-row-num">1.</span>
+                        <span class="ib-row-id text-nowrap">ID:04Eca</span>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-file-earmark-text text-secondary flex-shrink-0" aria-hidden="true"></i>
+                        <span class="ib-item-title text-truncate">Introduction to Python execution models</span>
+                      </div>
+                      <div class="d-flex align-items-center flex-wrap gap-1">
+                        <span class="small fw-semibold text-dark me-1">1.1</span>
+                        <span class="ib-tag-chip ib-tag-activity"><i class="bi bi-book" aria-hidden="true"></i>Read</span>
+                        <span class="ib-tag-chip"><span class="fw-semibold">EO 1.6</span><span class="ib-tag-desc">Compare &amp; contrast…</span></span>
+                        <span class="ib-tag-chip ib-tag-lo"><span class="fw-semibold">LO 1.1</span><span class="ib-tag-desc">Getting started…</span></span>
+                      </div>
+                    </div>
+                    <span class="ib-status-dot-wrap ib-status-published flex-shrink-0 pt-1"><span class="ib-dot ib-dot-published"></span>Published</span>
+                  </label>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Height-capped <code>.list-group</code> must use <code>display: block</code> and rows <code>flex: 0 0 auto</code> so rows never collapse. Use <code>.ib-type-nav</code> filters instead of <code>&lt;select&gt;</code>.</div>
+              </div>
+            </div>
+
+            <!-- Book Preview authoring primitives -->
+            <div class="col-md-7">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Book Preview authoring primitives</div>
+                <div class="d-flex align-items-center gap-2 my-1" style="opacity:.78;color:#64748b;font-size:12px;">
+                  <span class="flex-grow-1 border-top"></span>
+                  <span><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add content</span>
+                  <span class="flex-grow-1 border-top"></span>
+                </div>
+                <div class="rounded-2 p-2 mt-2 position-relative" style="background:#f8fafc;">
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                    <span class="fw-semibold text-dark small">Network essentials</span>
+                    <span class="d-inline-flex align-items-center gap-1 text-secondary" style="font-size:12px;"><i class="bi bi-pencil" aria-hidden="true"></i>Edit <i class="bi bi-three-dots ms-1" aria-hidden="true"></i></span>
+                  </div>
+                  <div class="small text-secondary">Hover reveals <code>#f8fafc</code> frame (transparent reader iframe) with <code>Move up / Move down / Remove</code>.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Text-selection toolbar (.ib-selection-*) -->
+            <div class="col-md-5">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Selection toolbar (<code>.ib-selection-*</code>)</div>
+                <div class="d-inline-flex align-items-center gap-1 border rounded-2 bg-white shadow-sm p-1 mb-2">
+                  <button type="button" class="btn btn-sm ib-selection-action-btn" title="Annotate"><i class="bi bi-highlighter" aria-hidden="true"></i></button>
+                  <button type="button" class="btn btn-sm ib-selection-action-btn" title="Wikipedia"><span class="ib-selection-serif-glyph">W</span></button>
+                  <button type="button" class="btn btn-sm ib-selection-action-btn" title="Google"><i class="bi bi-google" aria-hidden="true"></i></button>
+                  <button type="button" class="btn btn-sm ib-selection-action-btn" title="Flashcard"><i class="bi bi-card-text" aria-hidden="true"></i></button>
+                </div>
+                <div class="ib-selection-note-row">
+                  <input type="text" class="form-control form-control-sm ib-selection-note-input" placeholder="Add annotation note…" aria-label="Annotation note sample">
+                </div>
+              </div>
+            </div>
+
+            <!-- Skill Profile: LO active strip + Option A hybrid metadata -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white overflow-hidden h-100">
+                <div class="px-3 py-2 border-bottom bg-light small fw-semibold text-dark">Skill Profile · LO active row (Option A hybrid)</div>
+                <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2" style="background:#eef4ff;border-left:3px solid #2563eb;">
+                  <span class="small fw-medium" style="color:#1d4ed8;">1.1 Identify language fundamentals</span>
+                  <span class="d-inline-flex align-items-center gap-1 text-secondary"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i><i class="bi bi-chevron-up" style="color:#1d4ed8;font-size:.75rem;" aria-hidden="true"></i></span>
+                </div>
+                <div class="p-3 bg-white d-flex flex-column gap-2">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="ib-tag-chip ib-tag-neutral" data-bs-toggle="tooltip" data-bs-title="Taxonomy standard: O*NET">O*NET</span>
+                    <span class="ib-tag-chip ib-tag-neutral" data-bs-toggle="tooltip" data-bs-title="Bloom taxonomy level: Remember">Remember</span>
+                    <span class="ib-status-dot-wrap" style="color:#15803d;font-size:.75rem;" data-bs-toggle="tooltip" data-bs-title="Objective grounding level: High"><span class="ib-dot" style="background:#16a34a;"></span>High</span>
+                  </div>
+                  <div class="small text-secondary" data-bs-toggle="tooltip" data-bs-title="Primary skill: Python fundamentals">Python fundamentals</div>
+                  <div class="pt-2 border-top">
+                    <div class="small fw-semibold text-dark mb-1">Evidence</div>
+                    <div class="small text-secondary">Lesson text introduces keywords, identifiers, and core syntax tokens.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Skill Profile: LO 3-step gen + compact mapping tracker -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100 d-flex flex-column gap-3">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center small fw-semibold text-dark mb-1">
+                    <span>Generating learning objectives</span><span class="text-secondary">67%</span>
+                  </div>
+                  <div class="ib-step-progress mb-2"><div class="ib-step-progress-bar ib-pw-60"></div></div>
+                  <ol class="ib-step-list mb-0">
+                    <li class="is-done"><i class="bi bi-check-lg" aria-hidden="true"></i><span>Action 1 — Drafting course objectives</span></li>
+                    <li class="is-current"><i class="bi bi-record-circle" aria-hidden="true"></i><span>Action 2 — Auditing course objectives</span></li>
+                    <li><i class="bi bi-circle" aria-hidden="true"></i><span>Action 3 — Fixing course objectives</span></li>
+                  </ol>
+                </div>
+                <div class="border rounded-2 p-2" style="background:#fbfcfe;">
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <span class="small fw-semibold text-dark">7 / 26 items (27%)</span>
+                    <i class="bi bi-pause-circle text-primary" aria-hidden="true"></i>
+                  </div>
+                  <div class="ib-step-progress mb-1"><div class="ib-step-progress-bar" style="width:27%;"></div></div>
+                  <div class="d-flex justify-content-between align-items-center" style="font-size:11px;">
+                    <span class="font-monospace text-dark">Checking: 04Eca</span>
+                    <span class="d-inline-flex gap-2"><span class="text-success fw-medium">Mapped 3</span><span class="text-secondary">No match 4</span><span class="text-danger fw-medium">Failed 0</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Studio compact action bars: Audiobook & Images -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Audiobook · Ready hero actions (3-tier hierarchy)</div>
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 p-2 bg-light rounded-2">
+                  <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none"><i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Regenerate</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn">Audit</button>
+                  <button type="button" class="btn btn-sm btn-primary"><i class="bi bi-play-fill me-1" aria-hidden="true"></i>Play audio</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Images · Card action footer (2-button rule)</div>
+                <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 p-2 bg-light rounded-2 mb-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle">Actions</button>
+                  <button type="button" class="btn btn-sm btn-primary"><i class="bi bi-floppy me-1" aria-hidden="true"></i>Save</button>
+                </div>
+                <div class="small text-secondary" style="font-size:11px;">Scan progress uses <code>.img-scan-progress</code> + single <code>.ib-step-progress</code> bar.</div>
+              </div>
+            </div>
+
+            <!-- Matched-height sidebar controls (2.125rem / 34px) -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Matched-height sidebar controls (<code>2.125rem</code> / <code>34px</code>)</div>
+                <div class="row g-2 align-items-center">
+                  <div class="col-6">
+                    <div class="input-group input-group-sm ib-search-group" style="height:2.125rem;">
+                      <span class="input-group-text bg-white text-secondary h-100"><i class="bi bi-search" aria-hidden="true"></i></span>
+                      <input type="search" class="form-control h-100" placeholder="Filter lessons…" aria-label="Filter lessons sample">
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn dropdown-toggle w-100 d-flex align-items-center justify-content-between" style="height:2.125rem;padding-inline:.75rem;">
+                      <span class="d-inline-flex align-items-center gap-2 text-truncate"><i class="bi bi-bullseye text-secondary" aria-hidden="true"></i><span>Exam Objectives</span></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Zero vertical shift when toggling between Lessons &amp; Skill Profile.</div>
+              </div>
+            </div>
+
+            <!-- Audiobook Mode radios + Batch queue row -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Audiobook · Mode radios &amp; Batch row (<code>.ab-batch-*</code>)</div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                  <label class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 small" style="background:#e7f1ff;border-color:#0d6efd!important;color:#0a58ca;font-weight:500;"><input class="form-check-input m-0" type="radio" name="kitAbMode" checked>Study</label>
+                  <label class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 small bg-white"><input class="form-check-input m-0" type="radio" name="kitAbMode">Workout</label>
+                  <label class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 small bg-white"><input class="form-check-input m-0" type="radio" name="kitAbMode">Driving</label>
+                </div>
+                <div class="d-flex align-items-center justify-content-between gap-2 border-top pt-2 small">
+                  <span class="text-dark fw-medium text-truncate">1. Introduction</span>
+                  <span class="ib-status-dot-wrap" style="color:#1d4ed8;"><span class="ib-dot" style="background:#2563eb;"></span>Working</span>
+                  <div class="ab-batch-row-bar flex-shrink-0" style="width:64px;height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;"><div class="ab-batch-row-fill" style="width:55%;height:100%;background:#2563eb;"></div></div>
+                  <button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn py-0 px-2">Pause</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audit left-pane preview primitives -->
+            <div class="col-12">
+              <div class="border rounded-2 bg-white p-3">
+                <div class="small fw-semibold text-dark mb-2">Audit preview pane classes (<code>.ib-audit-preview-*</code>)</div>
+                <div class="ib-audit-preview-heading">Question Stem</div>
+                <p class="ib-audit-preview-text mb-2">Which protocol secures HTTP traffic using TLS encryption?</p>
+                <div class="ib-audit-preview-opts small text-secondary">A. FTP &nbsp;·&nbsp; B. <strong>HTTPS</strong> &nbsp;·&nbsp; C. Telnet &nbsp;·&nbsp; D. SMTP</div>
+              </div>
+            </div>
+
+            <!-- 1. Form primitives: toggle switch, textarea, range slider -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100 d-flex flex-column gap-3">
+                <div class="small fw-semibold text-dark">Form primitives (switch, textarea, range)</div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input shadow-none" type="checkbox" role="switch" id="kitSwitchSample" checked>
+                    <label class="form-check-label small text-dark" for="kitSwitchSample">Enable activity</label>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width:200px;">
+                    <label class="small text-secondary mb-0" for="kitRangeSample">Volume</label>
+                    <input type="range" class="form-range" id="kitRangeSample" min="0" max="100" value="65">
+                  </div>
+                </div>
+                <div>
+                  <label class="ib-form-label mb-1" for="kitTextareaSample">Description</label>
+                  <textarea id="kitTextareaSample" class="form-control form-control-sm ib-form-control" rows="2" placeholder="Describe the visual clearly for screen readers…"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Inline alert banners -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100 d-flex flex-column gap-2">
+                <div class="small fw-semibold text-dark">Inline alert banners (<code>.alert</code>)</div>
+                <div class="alert alert-warning border-0 bg-warning-subtle text-dark small py-2 px-3 mb-0 d-flex align-items-center gap-2 rounded-2" role="alert">
+                  <i class="bi bi-exclamation-triangle text-warning-emphasis flex-shrink-0" aria-hidden="true"></i>
+                  <span><strong>Some parts need your review</strong> — check flagged pacing before saving.</span>
+                </div>
+                <div class="alert alert-info border-0 bg-primary-subtle text-dark small py-2 px-3 mb-0 d-flex align-items-center gap-2 rounded-2" role="alert">
+                  <i class="bi bi-info-circle text-primary flex-shrink-0" aria-hidden="true"></i>
+                  <span>Changes are saved as a draft until published.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Underline editor tabs (Authoring | Preview) -->
+            <div class="col-md-4">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Underline editor tabs</div>
+                <div class="d-flex align-items-center gap-1 border-bottom" role="tablist" aria-label="Editor mode sample">
+                  <button type="button" class="btn btn-sm border-0 rounded-0 fw-semibold px-3 py-2" style="color:#111827;border-bottom:2px solid #0d6efd!important;">Authoring</button>
+                  <button type="button" class="btn btn-sm border-0 rounded-0 fw-medium px-3 py-2 text-secondary">Preview</button>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Used in <code>#blockLibraryModal</code> &amp; <code>item-editor.html</code>.</div>
+              </div>
+            </div>
+
+            <!-- 4. Select-all checkbox + caret dropdown -->
+            <div class="col-md-4">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Select-all + caret dropdown</div>
+                <div class="d-inline-flex align-items-center gap-1 border rounded-2 px-2 py-1 bg-light">
+                  <input class="form-check-input m-0" type="checkbox" aria-label="Select all sample">
+                  <div class="dropdown d-inline-flex align-items-center">
+                    <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none d-inline-flex align-items-center justify-content-center" style="width:18px;height:18px;" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Selection options">
+                      <i class="bi bi-caret-down-fill" style="font-size:10px;" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu ib-context-menu">
+                      <li><button type="button" class="dropdown-item js-toast-action" data-msg="Selected all"><i class="bi bi-check-all"></i>All</button></li>
+                      <li><button type="button" class="dropdown-item js-toast-action" data-msg="Cleared selection"><i class="bi bi-x-lg"></i>None</button></li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Shared by Item Bank &amp; Images bulk headers.</div>
+              </div>
+            </div>
+
+            <!-- 5. + Add item primary dropdown -->
+            <div class="col-md-4">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Primary split dropdown</div>
+                <div class="dropdown d-inline-block">
+                  <button type="button" class="btn btn-primary btn-sm px-3 d-inline-flex align-items-center gap-1 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Add item</span>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end ib-context-menu">
+                    <li><button type="button" class="dropdown-item js-toast-action" data-msg="New item flow"><i class="bi bi-file-earmark-plus"></i>New item</button></li>
+                    <li><button type="button" class="dropdown-item js-toast-action" data-msg="Existing item flow"><i class="bi bi-box-arrow-in-down"></i>Existing item</button></li>
+                  </ul>
+                </div>
+                <div class="small text-secondary mt-2" style="font-size:12px;">Primary action launcher beside filter bars.</div>
+              </div>
+            </div>
+
+            <!-- 6. Item row extras: comment count & cognitive level strip -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Row extras (comments &amp; level picker strip)</div>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                  <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none p-1 d-inline-flex align-items-center gap-1 comment-thread-trigger js-toast-action" data-msg="Opened comments">
+                    <i class="bi bi-chat-left-text" aria-hidden="true"></i><span class="small fw-semibold">3</span>
+                  </button>
+                  <div class="d-inline-flex align-items-center gap-1 border rounded-1 px-2 py-1 bg-light level-hover-strip">
+                    <span class="small text-secondary me-1">Level:</span>
+                    <button type="button" class="btn btn-sm p-0 px-1 border-0 text-dark fw-semibold js-toast-action" data-msg="L-1: Remember">1</button>
+                    <button type="button" class="btn btn-sm p-0 px-1 border-0 text-dark fw-semibold js-toast-action" data-msg="L-2: Understand">2</button>
+                    <button type="button" class="btn btn-sm p-0 px-1 border-0 text-primary fw-bold bg-primary-subtle rounded-1 js-toast-action" data-msg="L-3: Apply">3</button>
+                    <button type="button" class="btn btn-sm p-0 px-1 border-0 text-dark fw-semibold js-toast-action" data-msg="L-4: Analyze">4</button>
+                    <button type="button" class="btn btn-sm p-0 px-1 border-0 text-dark fw-semibold js-toast-action" data-msg="L-5: Evaluate">5</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7. Dropup menu (dark dock) -->
+            <div class="col-md-6">
+              <div class="border rounded-2 bg-white p-3 h-100">
+                <div class="small fw-semibold text-dark mb-2">Floating dock <code>.dropup</code> menu</div>
+                <div class="d-inline-flex align-items-center gap-1 rounded-2 px-2 py-1" style="background:#212529;color:#f8f9fa;">
+                  <div class="btn-group dropup">
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="bi bi-info-circle" aria-hidden="true"></i><span style="font-size:12px;">Info</span>
+                    </button>
+                    <div class="dropdown-menu p-3 small" style="min-width:220px;">
+                      <div class="fw-semibold text-dark mb-1">Editor Info</div>
+                      <div class="text-secondary">Menus anchored inside bottom docks open upward via <code>.dropup</code>.</div>
+                    </div>
+                  </div>
+                  <div class="btn-group dropup">
+                    <button type="button" class="btn btn-sm text-white border-0 py-1 px-2 dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="bi bi-gear" aria-hidden="true"></i><span style="font-size:12px;">Setting</span>
+                    </button>
+                    <ul class="dropdown-menu ib-context-menu">
+                      <li><button type="button" class="dropdown-item js-toast-action" data-msg="Status: Draft">Draft</button></li>
+                      <li><button type="button" class="dropdown-item js-toast-action" data-msg="Status: Published">Published</button></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 8. Block editor dashed canvas & gallery variant card -->
+            <div class="col-12">
+              <div class="border rounded-2 bg-white p-3">
+                <div class="small fw-semibold text-dark mb-2">Block Editor dashed guide &amp; Library variant card</div>
+                <div class="row g-3 align-items-start">
+                  <div class="col-md-7">
+                    <div class="d-flex align-items-center justify-content-between pb-2 mb-2" style="border-bottom:1px dashed #cbd5e1;">
+                      <span class="ib-form-label mb-0">Content</span>
+                      <button type="button" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Insert block</button>
+                    </div>
+                    <div class="position-relative py-3 px-1" style="border-top:1px dashed #93c5fd;border-bottom:1px dashed #93c5fd;">
+                      <div class="position-absolute d-inline-flex align-items-center gap-1 bg-white border rounded-pill px-1" style="top:-12px;right:4px;">
+                        <button type="button" class="btn btn-sm border-0 p-0 rounded-circle" style="width:22px;height:22px;" aria-label="Move up"><i class="bi bi-arrow-up" style="font-size:11px;"></i></button>
+                        <button type="button" class="btn btn-sm border-0 p-0 rounded-circle" style="width:22px;height:22px;" aria-label="Move down"><i class="bi bi-arrow-down" style="font-size:11px;"></i></button>
+                        <button type="button" class="btn btn-sm border-0 p-0 rounded-circle text-danger" style="width:22px;height:22px;" aria-label="Remove"><i class="bi bi-x-lg" style="font-size:11px;"></i></button>
+                      </div>
+                      <span class="small text-secondary">Editable block inside dashed guide lines (<code>#e2e8f0</code> resting → <code>#93c5fd</code> hover/focus).</span>
+                    </div>
+                  </div>
+                  <div class="col-md-5">
+                    <div class="border rounded-2 overflow-hidden bg-white">
+                      <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom" style="background:#f8fafc;">
+                        <div class="min-w-0">
+                          <div class="small fw-semibold text-dark text-truncate">Accordion · Classic</div>
+                          <div class="text-secondary" style="font-size:11px;">Accordion</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary flex-shrink-0 js-toast-action" data-msg="Inserted block">Insert</button>
+                      </div>
+                      <div class="px-3 py-2 small text-secondary">Live unclipped iframe preview renders here.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+          </div><!-- /#kitSectionsHost -->
+        </div><!-- /#kitGroupedShell -->
       </div>
 
       <!-- Typography & Scale Tab -->
@@ -1948,7 +2743,8 @@
       new bootstrap.Tooltip(el, {
         container: 'body',
         trigger: 'hover',
-        placement: el.classList.contains('js-copy-guid') ? 'top' : 'auto'
+        placement: el.getAttribute('data-bs-placement') || 'top',
+        fallbackPlacements: el.getAttribute('data-bs-placement') ? ['right', 'left', 'bottom', 'top'] : ['bottom']
       });
     });
 
@@ -1962,11 +2758,21 @@
     // Mode switcher, Scope pills & Type links
     const bookModeBtn = document.getElementById('bookModeBtn');
     const itemsModeBtn = document.querySelector('.js-mode-btn');
+    const previewModeBtn = document.querySelector('.js-preview-mode-btn');
     if (itemsModeBtn) {
       itemsModeBtn.addEventListener('click', () => {
         itemsModeBtn.classList.add('active');
-        if (bookModeBtn) bookModeBtn.classList.remove('active');
-        showToast('Mode: Items');
+        previewModeBtn?.classList.remove('active');
+        bookModeBtn?.classList.remove('active');
+        showToast('Mode: Item list');
+      });
+    }
+    if (previewModeBtn) {
+      previewModeBtn.addEventListener('click', () => {
+        previewModeBtn.classList.add('active');
+        itemsModeBtn?.classList.remove('active');
+        bookModeBtn?.classList.remove('active');
+        showToast('Mode: Book Preview');
       });
     }
     document.querySelectorAll('.js-book-opt').forEach((opt) => {
@@ -1974,12 +2780,135 @@
         e.preventDefault();
         document.querySelectorAll('.js-book-opt').forEach((o) => o.classList.remove('active'));
         opt.classList.add('active');
-        if (itemsModeBtn) itemsModeBtn.classList.remove('active');
-        if (bookModeBtn) {
-          bookModeBtn.classList.add('active');
-          bookModeBtn.innerHTML = `<i class="bi bi-book me-1"></i>${opt.dataset.label}`;
+        itemsModeBtn?.classList.remove('active');
+        previewModeBtn?.classList.remove('active');
+        bookModeBtn?.classList.add('active');
+        showToast(`AI Studio: ${opt.dataset.label}`);
+      });
+    });
+
+    // Click-to-copy design tokens in Foundations tab
+    document.querySelectorAll('.js-copy-token').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tok = btn.dataset.token || '';
+        navigator.clipboard?.writeText(tok).catch(() => {});
+        showToast(`Copied: ${tok}`);
+      });
+    });
+
+    // Purpose-grouped view mode (Option B: sticky left sidebar nav)
+    const kitGroups = [
+      { id: 'navigation', label: 'Navigation & Shell', icon: 'bi-compass', indices: [0, 2, 9] },
+      { id: 'filters', label: 'Filters & Inputs', icon: 'bi-funnel', indices: [1] },
+      { id: 'lists', label: 'Lists & Data', icon: 'bi-list-ul', indices: [3, 4, 8] },
+      { id: 'overlays', label: 'Overlays & Menus', icon: 'bi-window', indices: [5, 6] },
+      { id: 'progress', label: 'Progress & Audit', icon: 'bi-activity', indices: [7] },
+      { id: 'studio', label: 'AI Studio & Patterns', icon: 'bi-stars', indices: [10, 11] }
+    ];
+    const kitSections = Array.from(document.querySelectorAll('#kitSectionsHost > .showcase-section'));
+    const kitShell = document.getElementById('kitGroupedShell');
+    const kitNav = document.getElementById('kitGroupedNav');
+    const kitSummary = document.getElementById('kitViewSummary');
+    const kitAllBtn = document.getElementById('kitViewAllBtn');
+    const kitGroupedBtn = document.getElementById('kitViewGroupedBtn');
+    let kitViewMode = 'all';
+    let kitActiveGroup = 'navigation';
+
+    try {
+      const savedMode = localStorage.getItem('ib_kit_view_mode');
+      if (savedMode === 'grouped' || savedMode === 'all') kitViewMode = savedMode;
+    } catch {}
+
+    function renderKitView() {
+      const isGrouped = kitViewMode === 'grouped';
+      kitShell?.classList.toggle('is-grouped', isGrouped);
+      kitAllBtn?.classList.toggle('active', !isGrouped);
+      kitGroupedBtn?.classList.toggle('active', isGrouped);
+      kitAllBtn?.setAttribute('aria-pressed', String(!isGrouped));
+      kitGroupedBtn?.setAttribute('aria-pressed', String(isGrouped));
+
+      if (kitNav && isGrouped) {
+        kitNav.innerHTML = kitGroups.map((g) => `
+          <button type="button" class="kit-group-btn ${kitActiveGroup === g.id ? 'active' : ''}" data-kit-group="${g.id}">
+            <span class="d-inline-flex align-items-center gap-2 text-truncate"><i class="bi ${g.icon}" aria-hidden="true"></i><span>${g.label}</span></span>
+            <span class="kit-group-count">${g.indices.length}</span>
+          </button>`).join('');
+        kitNav.querySelectorAll('[data-kit-group]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            kitActiveGroup = btn.dataset.kitGroup || 'navigation';
+            renderKitView();
+          });
+        });
+      }
+
+      const activeDef = kitGroups.find((g) => g.id === kitActiveGroup) || kitGroups[0];
+      kitSections.forEach((sec, idx) => {
+        const visible = !isGrouped || activeDef.indices.includes(idx);
+        sec.classList.toggle('d-none', !visible);
+      });
+      if (kitSummary) {
+        kitSummary.textContent = isGrouped
+          ? `${activeDef.label} · ${activeDef.indices.length} section${activeDef.indices.length === 1 ? '' : 's'}`
+          : `Showing all ${kitSections.length} component sections.`;
+      }
+      try { localStorage.setItem('ib_kit_view_mode', kitViewMode); } catch {}
+    }
+
+    kitAllBtn?.addEventListener('click', () => { kitViewMode = 'all'; renderKitView(); });
+    kitGroupedBtn?.addEventListener('click', () => { kitViewMode = 'grouped'; renderKitView(); });
+    renderKitView();
+
+    // Auto-collapse dense rule note boxes (zero data lost) + add auto </> Code toggle & Copy button to Components sections
+    document.querySelectorAll('#componentsTabPane .showcase-section').forEach((section) => {
+      // Collapse prose rule boxes into sleek <details> drawers (preserving 100% of text)
+      section.querySelectorAll('.bg-light.small.text-secondary').forEach((box) => {
+        if (box.closest('.kit-rules-drawer') || !box.querySelector('ul')) return;
+        const head = box.querySelector('.fw-semibold');
+        const label = head ? head.textContent.replace(/:\s*$/, '').trim() : 'Rules & notes';
+        const count = box.querySelectorAll('li').length;
+        const details = document.createElement('details');
+        details.className = 'kit-rules-drawer';
+        const summary = document.createElement('summary');
+        summary.textContent = `${label} (${count})`;
+        if (head) head.remove();
+        box.parentNode.insertBefore(details, box);
+        details.append(summary, box);
+        box.classList.remove('p-3', 'border', 'rounded', 'bg-light');
+      });
+
+      // Add auto-generated </> Code snippet toggle (derived live from specimen DOM)
+      const bar = document.createElement('div');
+      bar.className = 'kit-code-bar';
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'btn btn-sm btn-outline-secondary ib-bulk-btn';
+      toggleBtn.innerHTML = '<i class="bi bi-code-slash me-1" aria-hidden="true"></i>Code';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-sm btn-outline-secondary ib-bulk-btn d-none';
+      copyBtn.innerHTML = '<i class="bi bi-copy me-1" aria-hidden="true"></i>Copy';
+      const pre = document.createElement('pre');
+      pre.className = 'kit-code-pre d-none';
+      const code = document.createElement('code');
+      pre.append(code);
+      bar.append(copyBtn, toggleBtn);
+      section.append(bar, pre);
+
+      let loaded = false;
+      toggleBtn.addEventListener('click', () => {
+        if (!loaded) {
+          const clone = section.cloneNode(true);
+          clone.querySelectorAll('.showcase-title, .kit-code-bar, .kit-code-pre, .kit-rules-drawer').forEach((n) => n.remove());
+          code.textContent = clone.innerHTML.replace(/\n{3,}/g, '\n\n').trim();
+          loaded = true;
         }
-        showToast(`Mode: ${opt.dataset.label}`);
+        const opening = pre.classList.contains('d-none');
+        pre.classList.toggle('d-none', !opening);
+        copyBtn.classList.toggle('d-none', !opening);
+      });
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(code.textContent || '').catch(() => {});
+        showToast('HTML snippet copied');
       });
     });
 
@@ -3697,8 +4626,22 @@
       document.querySelectorAll('.js-kit-book-view').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       kitPreviewActiveView = btn.dataset.view || 'Preview';
+      const prefixEl = document.getElementById('kitPreviewModePrefix');
+      if (prefixEl) prefixEl.textContent = kitPreviewActiveView;
       if (kitPreviewViewBadge) kitPreviewViewBadge.textContent = kitPreviewActiveView;
+      const showSlot = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('d-none', !on);
+        el.classList.toggle('d-flex', on);
+      };
+      kitToggleSectionDetailsBtn?.classList.toggle('d-none', kitPreviewActiveView !== 'Preview');
       kitPreviewModeSwitch?.classList.toggle('d-none', kitPreviewActiveView !== 'Preview');
+      showSlot('kitTopbarAnalysisSlot', kitPreviewActiveView === 'Analysis');
+      showSlot('kitTopbarAudioSlot', kitPreviewActiveView === 'Audiobook');
+      showSlot('kitTopbarImagesSlot', kitPreviewActiveView === 'Images');
+      showSlot('kitTopbarImgSelect', kitPreviewActiveView === 'Images');
+      showSlot('kitTopbarVideosSlot', kitPreviewActiveView === 'Videos');
       renderKitPreviewStatus();
     }));
     kitPreviewModeSwitch?.querySelectorAll('[data-kit-mode]').forEach((btn) => btn.addEventListener('click', () => {
@@ -3720,4 +4663,3 @@
 </body>
 
 </html>
-account

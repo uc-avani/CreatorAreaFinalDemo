@@ -1805,7 +1805,8 @@
         new bootstrap.Tooltip(el, {
           container: 'body',
           trigger: 'hover',
-          placement: el.classList.contains('copy-guid-btn') ? 'top' : 'auto'
+          placement: el.getAttribute('data-bs-placement') || 'top',
+          fallbackPlacements: el.getAttribute('data-bs-placement') ? ['right', 'left', 'bottom', 'top'] : ['bottom']
         });
       }
     });

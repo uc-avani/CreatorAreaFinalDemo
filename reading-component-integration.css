@@ -78,18 +78,47 @@
 }
 
 #lessonReadingPreviewContainer .preview-added-block  {
+  position: relative;
+  border: 0 !important;
+  border-radius: 6px !important;
+  padding: 6px 8px !important;
   margin-block: 4px !important;
+  background-color: transparent !important;
+  transition: background-color 0.14s ease;
+}
+
+#lessonReadingPreviewContainer .preview-added-block .reading-library-frame  {
+  background: transparent !important;
+}
+
+body:not(.lesson-learner-preview-active) #lessonReadingPreviewContainer .preview-added-block:hover,
+body:not(.lesson-learner-preview-active) #lessonReadingPreviewContainer .preview-added-block:focus-within,
+body:not(.lesson-learner-preview-active) #lessonReadingPreviewContainer .preview-added-block:has([data-block-action-menu]:not(.d-none))  {
+  background-color: #f8fafc !important;
 }
 
 #lessonReadingPreviewContainer .preview-added-block > .preview-block-header  {
-  position: relative;
-  display: flex;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 6;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
-  z-index: 2;
-  margin: 0 0 6px;
+  width: auto;
+  margin: 0;
+  padding: 0;
   min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+#lessonReadingPreviewContainer .preview-added-block:hover > .preview-block-header,
+#lessonReadingPreviewContainer .preview-added-block:focus-within > .preview-block-header,
+#lessonReadingPreviewContainer .preview-added-block:has([data-block-action-menu]:not(.d-none)) > .preview-block-header  {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 #lessonReadingPreviewContainer .preview-added-block > .preview-block-header .preview-block-kind  {
@@ -97,8 +126,9 @@
 }
 
 #lessonReadingPreviewContainer .preview-added-block > .preview-block-header .preview-block-actions  {
-  background: #fff;
-  border-radius: 4px;
+  background: transparent;
+  border-radius: 6px;
+  box-shadow: none;
 }
 
 #lessonReadingPreviewContainer .preview-topic-heading  {
@@ -473,6 +503,10 @@
   box-shadow: none;
 }
 
+#blockLibraryModal .bl-text-slot:has(+ .bl-block-item) {
+  border-bottom: 0;
+}
+
 #blockLibraryModal .bl-text-slot:empty::before {
   content: attr(data-placeholder);
   color: #9ca3af;
@@ -519,11 +553,27 @@
 #blockLibraryModal .bl-block-controls .btn {
   width: 24px;
   height: 24px;
-  padding: 0;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
+  color: #475569;
+}
+
+#blockLibraryModal .bl-block-controls .btn:hover {
+  background: #f1f5f9 !important;
+  color: #111827;
+}
+
+#blockLibraryModal .bl-block-controls .btn.text-danger:hover {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
 }
 
 #blockLibraryModal .bl-guid-bar {

@@ -127,7 +127,7 @@
   }
   function matches(item) {
     const latest=state().batches[0]?.id;
-    return (!filters.latest || item.batchId===latest) && (filters.status==='all'||item.status===filters.status) && (filters.type==='all'||item.type===filters.type) && (filters.section==='all'||item.sectionId===filters.section) && (!filters.query || [item.title,item.summary,item.objective,item.guid].join(' ').toLowerCase().includes(filters.query.toLowerCase()));
+    return (!filters.latest || item.batchId===latest) && (filters.status==='all'||item.status===filters.status) && (filters.type==='all'||item.type===filters.type) && (filters.section==='all'||item.sectionId===filters.section);
   }
   function countBy(items,key) {return items.reduce((out,item)=>(out[item[key]]=(out[item[key]]||0)+1,out),{});}
   const statusLabel = item => ({created:'Created','not-created':'Not created',rejected:'Rejected'})[item.status];
@@ -198,33 +198,46 @@
     if (!host?.isConnected) return;
     const record=state(), all=record.items, latest=record.batches[0];
     const counted=filters.latest?all.filter(item=>item.batchId===latest?.id):all;const counts=countBy(counted,'status');
-    host.innerHTML=`<section class="analyzed-items" aria-labelledby="analyzedItemsTitle"><header class="analyzed-heading"><h2 id="analyzedItemsTitle">Analyzed items</h2><div class="analyzed-status-filters ib-scope-nav" role="group" aria-label="Creation status">${[['all','All',counted.length],['not-created','Not created',counts['not-created']||0],['created','Created',counts.created||0],['rejected','Rejected',counts.rejected||0]].map(([id,label,count])=>`<button type="button" data-status-filter="${id}" aria-pressed="${filters.status===id}" class="nav-link ${filters.status===id?'active':''}">${label} <span class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">${count}</span></button>`).join('')}</div></header><div class="analyzed-toolbar"><label class="analyzed-search"><span class="visually-hidden">Search analyzed items</span><input type="search" id="analyzedSearch" placeholder="Search items…" value="${escape(filters.query)}" class="form-control form-control-sm"></label><label><span class="visually-hidden">Section</span><select id="analyzedSectionFilter" class="form-select form-select-sm"><option value="all">All sections</option>${scope.sections.map(section=>`<option value="${escape(section.id)}" ${filters.section===section.id?'selected':''}>${escape(section.name)}</option>`).join('')}</select></label><label><span class="visually-hidden">Item type</span><select id="analyzedTypeFilter" class="form-select form-select-sm"><option value="all">All types</option>${Object.entries(labels).map(([id,label])=>`<option value="${id}" ${filters.type===id?'selected':''}>${label}</option>`).join('')}</select></label><button type="button" class="analyzed-clear" id="clearAnalyzedFilters">Reset filters</button></div><div class="analyzed-selection" id="analyzedSelectionBar" ${selection.size?'':'hidden'}><label><input type="checkbox" id="selectVisibleAnalyzed"> Select visible</label><span id="analyzedSelectionCount" ${selection.size?'':'hidden'}>${selection.size} selected</span><div id="analyzedBulkActions" ${selection.size?'':'hidden'}><button type="button" class="btn btn-sm btn-primary" id="createSelectedAnalyzed" ${[...selection].some(id=>all.find(item=>item.id===id)?.status==='not-created')?'':'disabled'}>Bulk create</button><button type="button" class="btn btn-sm btn-light border" id="rejectSelectedAnalyzed" ${[...selection].some(id=>all.find(item=>item.id===id)?.status==='not-created')?'':'disabled'}>Bulk reject</button></div><span id="analyzedResultCount" role="status"></span></div><div id="analyzedResults"></div></section>`;
+    const creatableCount=all.filter(item=>selection.has(item.id)&&!creating.has(item.id)).length;
+    const rejectableCount=all.filter(item=>selection.has(item.id)&&item.status!=='rejected'&&!creating.has(item.id)).length;
+    const hasSelection=selection.size>0;
+    const createLabel=creatableCount>0&&creatableCount<selection.size?`Create (${creatableCount})`:'Create';
+    const rejectLabel=rejectableCount>0&&rejectableCount<selection.size?`Reject (${rejectableCount})`:'Reject';
+    host.innerHTML=`<section class="analyzed-items" aria-label="Analyzed items"><div class="analyzed-toolbar"><div class="analyzed-filter-controls" ${hasSelection?'hidden':''}><label><span class="visually-hidden">Section</span><select id="analyzedSectionFilter" class="form-select form-select-sm"><option value="all">All sections</option>${scope.sections.map(section=>`<option value="${escape(section.id)}" ${filters.section===section.id?'selected':''}>${escape(section.name)}</option>`).join('')}</select></label><label><span class="visually-hidden">Item type</span><select id="analyzedTypeFilter" class="form-select form-select-sm"><option value="all">All types</option>${Object.entries(labels).map(([id,label])=>`<option value="${id}" ${filters.type===id?'selected':''}>${label}</option>`).join('')}</select></label><button type="button" class="analyzed-clear" id="clearAnalyzedFilters">Reset filters</button></div><div class="analyzed-status-filters ib-scope-nav" role="group" aria-label="Creation status" ${hasSelection?'hidden':''}>${[['all','All',counted.length],['not-created','Not created',counts['not-created']||0],['created','Created',counts.created||0],['rejected','Rejected',counts.rejected||0]].map(([id,label,count])=>`<button type="button" data-status-filter="${id}" aria-pressed="${filters.status===id}" class="nav-link ${filters.status===id?'active':''}">${label} <span class="badge rounded-pill text-bg-secondary bg-opacity-25 text-dark">${count}</span></button>`).join('')}</div><div class="analyzed-bulk-actions" id="analyzedBulkActions" ${hasSelection?'':'hidden'}><div class="d-inline-flex align-items-center gap-1"><span class="ib-selection-count" id="analyzedSelectionCount">${selection.size} selected</span><button type="button" class="btn btn-sm text-secondary ib-clear-btn p-1 lh-1" id="clearAnalyzedSelection" title="Clear selection" aria-label="Clear selection"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div class="vr my-1 opacity-25" aria-hidden="true"></div><div class="d-flex align-items-center gap-2"><button type="button" class="btn btn-sm btn-primary" id="createSelectedAnalyzed" ${creatableCount?'':'disabled'}>${createLabel}</button><button type="button" class="btn btn-sm btn-outline-secondary ib-bulk-btn" id="rejectSelectedAnalyzed" ${rejectableCount?'':'disabled'}>${rejectLabel}</button></div></div></div><div id="analyzedResults"></div></section>`;
     renderResults();bind();
   }
   function syncSelectionBar() {
     const visible=selection.size>0;
-    $('analyzedSelectionBar').hidden=!visible;
-    $('analyzedBulkActions').hidden=!visible;
-    $('analyzedSelectionCount').hidden=!visible;
-    $('analyzedSelectionCount').textContent=`${selection.size} selected`;
-    $('createSelectedAnalyzed').disabled=!state().items.some(item=>selection.has(item.id)&&item.status==='not-created'&&!creating.has(item.id));
-    $('rejectSelectedAnalyzed').disabled=!state().items.some(item=>selection.has(item.id)&&item.status!=='rejected'&&!creating.has(item.id));
+    const all=state().items;
+    const creatableCount=all.filter(item=>selection.has(item.id)&&!creating.has(item.id)).length;
+    const rejectableCount=all.filter(item=>selection.has(item.id)&&item.status!=='rejected'&&!creating.has(item.id)).length;
+    const filterControls=host?.querySelector('.analyzed-filter-controls');
+    const statusFilters=host?.querySelector('.analyzed-status-filters');
+    if(filterControls)filterControls.hidden=visible;
+    if(statusFilters)statusFilters.hidden=visible;
+    if($('analyzedBulkActions'))$('analyzedBulkActions').hidden=!visible;
+    if($('analyzedSelectionCount'))$('analyzedSelectionCount').textContent=`${selection.size} selected`;
+    if($('createSelectedAnalyzed')){
+      $('createSelectedAnalyzed').disabled=!creatableCount;
+      $('createSelectedAnalyzed').textContent=creatableCount>0&&creatableCount<selection.size?`Create (${creatableCount})`:'Create';
+    }
+    if($('rejectSelectedAnalyzed')){
+      $('rejectSelectedAnalyzed').disabled=!rejectableCount;
+      $('rejectSelectedAnalyzed').textContent=rejectableCount>0&&rejectableCount<selection.size?`Reject (${rejectableCount})`:'Reject';
+    }
   }
   function renderResults() {
     const items=state().items.filter(matches), results=$('analyzedResults');
     if (!results) return;
     syncSelectionBar();
-    $('clearAnalyzedFilters').hidden=!filters.query&&!filters.latest&&filters.status==='all'&&filters.type==='all'&&filters.section==='all';
-    $('analyzedResultCount').textContent=`${items.length} matching item${items.length===1?'':'s'}`;
+    $('clearAnalyzedFilters').hidden=!filters.latest&&filters.status==='all'&&filters.type==='all'&&filters.section==='all';
     const groups=scope.sections.map(section=>{
       const group=items.filter(item=>item.sectionId===section.id);if(!group.length)return '';
       const limit=limits[section.id]||20,visible=group.slice(0,limit),types=countBy(group,'type');
       const sectionGuid=section.guid?`<button type="button" class="btn btn-link p-0 text-decoration-none flex-shrink-0 ib-row-id js-section-guid-copy" data-guid="${escape(section.guid)}" title="Section GUID: ${escape(section.guid)} (Click to copy)" aria-label="Copy section GUID ${escape(section.guid)}">(${escape(section.guid)})</button>`:'';
-      return `<section class="analyzed-section"><header><h3>${escape(section.name)} ${sectionGuid}<span>${group.length}</span></h3><details class="analyzed-type-breakdown"><summary>Type breakdown</summary><div class="analyzed-section-counts">${Object.entries(types).map(([type,count])=>`<button type="button" data-section-type="${escape(section.id)}|${type}">${escape(labels[type])} <strong>${count}</strong></button>`).join('')}</div></details></header>${visible.map((item,index)=>rowMarkup(item,index)).join('')}${group.length>visible.length?`<button type="button" class="analyzed-load-more" data-more-section="${escape(section.id)}">Show next ${Math.min(20,group.length-visible.length)} · ${group.length-visible.length} remaining</button>`:''}</section>`;
+      return `<section class="analyzed-section"><header><h3>${escape(section.name)} ${sectionGuid}</h3><details class="analyzed-type-breakdown"><summary>Type breakdown</summary><div class="analyzed-section-counts">${Object.entries(types).map(([type,count])=>`<button type="button" data-section-type="${escape(section.id)}|${type}">${escape(labels[type])} <strong>${count}</strong></button>`).join('')}</div></details></header>${visible.map((item,index)=>rowMarkup(item,index)).join('')}${group.length>visible.length?`<button type="button" class="analyzed-load-more" data-more-section="${escape(section.id)}">Show next ${Math.min(20,group.length-visible.length)} · ${group.length-visible.length} remaining</button>`:''}</section>`;
     }).join('');
     results.innerHTML=groups||`<div class="analyzed-empty"><h3>${state().items.length?'No matching items':'No analyzed items yet'}</h3><p>${state().items.length?'Try a different filter or search.':'Analyze this lesson to add proposals here. Existing lesson items will appear alongside them.'}</p></div>`;
-    const boxes=[...results.querySelectorAll('[data-select-item]')];const checked=boxes.filter(box=>box.checked).length;
-    $('selectVisibleAnalyzed').checked=!!boxes.length&&checked===boxes.length;$('selectVisibleAnalyzed').indeterminate=checked>0&&checked<boxes.length;
   }
   function bind() {
     host.onclick=event=>{
@@ -254,13 +267,14 @@
       if(itemId&&(!item||row?.dataset.analysisItem!==itemId))return;
       if(button.dataset.statusFilter){filters.status=button.dataset.statusFilter;selection.clear();limits={};render();}
       else if(button.id==='clearAnalyzedFilters'){filters=defaultFilters();selection.clear();limits={};render();}
+      else if(button.id==='clearAnalyzedSelection'){selection.clear();render();}
       else if(button.dataset.sectionType){[filters.section,filters.type]=button.dataset.sectionType.split('|');selection.clear();limits={};render();}
       else if(button.dataset.moreSection){limits[button.dataset.moreSection]=(limits[button.dataset.moreSection]||20)+20;renderResults();}
       else if(button.dataset.expandItem){if(item.unread){item.unread=false;persist();}openRows.has(item.id)?openRows.delete(item.id):openRows.add(item.id);render();}
       else if(button.dataset.createItem&&item.status==='not-created'){event.preventDefault();event.stopPropagation();return createMany([item]);}
       else if(button.dataset.openItem&&item.status==='created'){if(item.unread){item.unread=false;persist();}openItem(item);}
       else if(button.dataset.restoreItem)restoreItem(item);
-      else if(button.id==='createSelectedAnalyzed')return createMany(state().items.filter(item=>selection.has(item.id)&&item.status==='not-created'));
+      else if(button.id==='createSelectedAnalyzed')return createMany(state().items.filter(item=>selection.has(item.id)));
       else if(button.id==='rejectSelectedAnalyzed')return rejectMany(state().items.filter(item=>selection.has(item.id)&&item.status!=='rejected'));
     };
     host.onchange=event=>{
@@ -285,9 +299,7 @@
       const names={analyzedSectionFilter:'section',analyzedTypeFilter:'type'};
       if(names[input.id]){filters[names[input.id]]=input.value;selection.clear();limits={};render();}
       if(input.dataset.selectItem){input.checked?selection.add(input.dataset.selectItem):selection.delete(input.dataset.selectItem);render();}
-      if(input.id==='selectVisibleAnalyzed'){host.querySelectorAll('[data-select-item]').forEach(box=>input.checked?selection.add(box.dataset.selectItem):selection.delete(box.dataset.selectItem));render();}
     };
-    $('analyzedSearch').oninput=event=>{filters.query=event.target.value;selection.clear();limits={};$('analyzedSelectionCount').textContent='0 selected';$('analyzedSelectionCount').hidden=true;$('analyzedSelectionBar').hidden=true;$('analyzedBulkActions').hidden=true;$('rejectSelectedAnalyzed').disabled=true;$('createSelectedAnalyzed').disabled=true;renderResults();};
   }
   function showDialog(title,body,footer) {
     const dialog=document.createElement('dialog');dialog.className='existing-item-dialog analyzed-dialog';
@@ -324,16 +336,8 @@
     },2000);
   }
   async function createMany(requested) {
-    const candidates=canonicalItems(requested).filter(item=>item.status==='not-created'&&!creating.has(item.id));
-    const items=[];
-    let linkedCount=0;
-    for(const item of candidates){
-      const existing=sourceFor(item)||(item.localDocument&&(item.createdGuid||item.guid)?addBankRow({...item,guid:item.createdGuid||item.guid}):null);
-      if(linkCreatedItem(item,existing)){selection.delete(item.id);linkedCount++;}
-      else items.push(item);
-    }
-    if(linkedCount){persist();if(filters.status==='not-created')filters.status='all';render();document.dispatchEvent(new Event('item-bank-refresh'));}
-    if(!items.length){if(linkedCount)notify('The selected item is already created.');return;}
+    const items=canonicalItems(requested).filter(item=>!creating.has(item.id));
+    if(!items.length)return;
     const runLesson=scope.id,service=window.LessonAnalysisService?.create,sample=!service,bulk=items.length>1;
     let cancelled=false;
     const results=[];
@@ -366,16 +370,22 @@
           await step(4);
           const guid=service?String(response.guid||'').trim():uniqueGuid();if(!guid)throw new Error('Creation did not return an item GUID.');
           const existing=sourceFor(item);
+          const wasCreated=Boolean(existing||item.status==='created'||item.createdGuid);
           if(existing){
-            linkCreatedItem(item,existing);
+            const nextVersion=(Number(item.version)||1)+1;
+            const keepGuid=existing.dataset.guid||item.guid||guid;
+            Object.assign(item,settings,{creationSettings:settings,localDocument:doc,guid:keepGuid,createdGuid:keepGuid,status:'created',version:nextVersion,updatedAt:new Date().toISOString(),sampleDraft:sample,unread:false});delete item.error;
+            if(!item.createdAt)item.createdAt=item.updatedAt;
           }else{
-            if(sourceRows().some(row=>row.dataset.guid===guid))throw new Error('This item GUID already exists.');
-            Object.assign(item,settings,{creationSettings:settings,localDocument:doc,guid,createdGuid:guid,status:'created',createdAt:new Date().toISOString(),sampleDraft:sample,unread:false});delete item.error;
+            const targetGuid=(item.createdGuid||item.guid||guid);
+            if(sourceRows().some(row=>row.dataset.guid===targetGuid)&&!wasCreated)throw new Error('This item GUID already exists.');
+            const nextVersion=wasCreated?(Number(item.version)||1)+1:(Number(item.version)||1);
+            Object.assign(item,settings,{creationSettings:settings,localDocument:doc,guid:targetGuid,createdGuid:targetGuid,status:'created',version:nextVersion,createdAt:item.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),sampleDraft:sample,unread:false});delete item.error;
             addedRow=addBankRow(item);if(!addedRow)throw new Error('The item bank could not save this item.');
           }
           item.unread=false;
           selection.delete(item.id);persist();results.push({item,success:true,row:existing||addedRow});
-          progress.complete(`Created new GUID (${item.guid})`);
+          progress.complete(wasCreated?`Updated GUID (${item.guid}) · v${item.version}`:`Created new GUID (${item.guid})`);
           await pause(bulk?120:600);
         }catch(error){
           addedRow?.remove();Object.keys(item).forEach(key=>delete item[key]);Object.assign(item,snapshot);
