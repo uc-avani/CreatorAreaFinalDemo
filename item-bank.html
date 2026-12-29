@@ -12577,26 +12577,21 @@
       <div class="modal-content rounded-2 border shadow">
         <div class="modal-header border-bottom py-2 px-3 d-flex align-items-center justify-content-between">
           <div>
-            <h5 class="modal-title fs-6 fw-bold text-dark mb-0" id="removeActivityConfirmModalLabel">Confirm Activity
-              Removal</h5>
-            <div class="text-secondary small mt-1">Remove question from current activity.</div>
+            <h5 class="modal-title fs-6 fw-bold text-dark mb-0" id="removeActivityConfirmModalLabel">Remove activity</h5>
+            <div class="text-secondary small mt-1" id="removeActivityConfirmSubtitle">Remove item from current activity.</div>
           </div>
           <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-3 small">
-          <p class="text-dark mb-2">Are you sure you want to remove this question from <strong
-              id="removeActivityTargetName">the activity</strong>?</p>
-          <div class="p-2 bg-light rounded-1 border mb-2 d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center gap-2">
-              <span class="text-secondary">Target Item:</span>
-              <span class="fw-semibold text-dark" id="removeActivityItemGuid">#--</span>
+          <p class="text-dark mb-2" id="removeActivityConfirmBodyText">Are you sure you want to remove <strong id="removeActivityTargetName">the activity</strong> from this item?</p>
+          <div class="p-2 bg-light rounded-1 border mb-2 d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="text-secondary flex-shrink-0">Target item:</span>
+              <span class="fw-semibold text-dark text-truncate" id="removeActivityItemGuid">#--</span>
             </div>
-            <span class="badge bg-transparent border border-primary text-primary rounded-pill py-1 px-2"
-              id="removeActivityBadgePreview">ACTIVITY</span>
+            <span class="ib-tag-chip ib-tag-neutral flex-shrink-0" id="removeActivityBadgePreview">Activity</span>
           </div>
-          <p class="text-secondary small mb-0">The question will remain in the Item Bank, but its status will return to
-            <span class="fw-medium text-dark">Unassigned</span> (Clean Ghost mode).
-          </p>
+          <p class="text-secondary small mb-0" id="removeActivityConfirmNote">The item will remain in the Item Bank, and its status will return to <span class="fw-medium text-dark">Unassigned</span>.</p>
         </div>
         <div class="modal-footer border-top py-2 px-3 d-flex justify-content-end gap-2">
           <button type="button" class="btn btn-outline-secondary rounded-2 px-3 py-1 fw-semibold shadow-none"
@@ -13985,37 +13980,44 @@
     document.addEventListener('DOMContentLoaded', () => {
       initTooltips();
 
-      // --- Curricular Objective Chip Removal Handler ---
+      // --- Curricular Objective Chip Removal Handler (EO / LO — confirmed via #removeActivityConfirmModal) ---
       document.addEventListener('click', (e) => {
         const objCloseBtn = e.target.closest('.objective-chip-close');
-        if (objCloseBtn) {
-          e.stopPropagation();
-          e.preventDefault();
+        if (!objCloseBtn) return;
+        e.stopPropagation();
+        e.preventDefault();
 
-          const tt = bootstrap.Tooltip.getInstance(objCloseBtn);
-          if (tt) tt.hide();
+        const tt = bootstrap.Tooltip.getInstance(objCloseBtn);
+        if (tt) tt.hide();
 
-          const chip = objCloseBtn.closest('.objective-chip');
-          const objCode = objCloseBtn.getAttribute('data-obj-code') || 'Objective';
-          const parentLine = chip ? (chip.closest('.item-objectives-inline') || chip.closest('.item-objectives-line')) : null;
+        const chip = objCloseBtn.closest('.objective-chip');
+        const parentLine = chip ? (chip.closest('.item-objectives-inline') || chip.closest('.item-objectives-line')) : null;
+        if (!chip || !parentLine) return;
 
-          if (chip && parentLine) {
-            const row = chip.closest('.question-item-row');
-            if (row && chip.classList.contains('objective-chip-eo')) {
-              row.dataset.objId = '';
-              row.dataset.objCategory = '';
-            }
-            if (row?.dataset.skillObj?.startsWith(chip.classList.contains('objective-chip-eo')?'eo:':'lo:')) row.dataset.skillObj = '';
-            bootstrap.Tooltip.getInstance(chip)?.dispose();
-            chip.remove();
-            const remainingChips = parentLine.querySelectorAll('.objective-chip');
-            if (remainingChips.length === 0) {
-              parentLine.classList.add('d-none');
-            }
-            showToast(`Removed ${objCode} mapping from item.`);
-            filterQuestionsFeed();
-          }
-        }
+        const row = chip.closest('.question-item-row');
+        const isEo = chip.classList.contains('objective-chip-eo');
+        const objCode = objCloseBtn.getAttribute('data-obj-code') || (isEo ? 'Exam Objective' : 'Learning Objective');
+        const itemId = row?.getAttribute('data-item-id') || '--';
+        const guid = row?.getAttribute('data-guid') || '';
+
+        pendingActivityRemoval = { kind: isEo ? 'eo' : 'lo', chip, parentLine, row, itemId, objCode };
+
+        const labelEl = document.getElementById('removeActivityConfirmModalLabel');
+        const subEl = document.getElementById('removeActivityConfirmSubtitle');
+        const bodyEl = document.getElementById('removeActivityConfirmBodyText');
+        const itemGuidEl = document.getElementById('removeActivityItemGuid');
+        const badgePreviewEl = document.getElementById('removeActivityBadgePreview');
+        const noteEl = document.getElementById('removeActivityConfirmNote');
+
+        if (labelEl) labelEl.textContent = isEo ? 'Remove exam objective' : 'Remove learning objective';
+        if (subEl) subEl.textContent = isEo ? 'Remove EO mapping from this item.' : 'Remove LO mapping from this item.';
+        if (bodyEl) bodyEl.innerHTML = `Are you sure you want to remove <strong>${objCode}</strong> from this item?`;
+        if (itemGuidEl) itemGuidEl.textContent = `Item #${itemId}${guid ? ' (ID:' + guid + ')' : ''}`;
+        if (badgePreviewEl) badgePreviewEl.textContent = objCode;
+        if (noteEl) noteEl.textContent = `The item will remain in the Item Bank with this ${isEo ? 'EO' : 'LO'} mapping removed.`;
+
+        const confirmModalEl = document.getElementById('removeActivityConfirmModal');
+        if (confirmModalEl) bootstrap.Modal.getOrCreateInstance(confirmModalEl).show();
       });
 
       document.addEventListener('item-bank-refresh', () => filterQuestionsFeed());
@@ -15375,12 +15377,21 @@
           };
 
           // Populate confirmation modal content
-          const targetNameEl = document.getElementById('removeActivityTargetName');
           const itemGuidEl = document.getElementById('removeActivityItemGuid');
+          const labelEl = document.getElementById('removeActivityConfirmModalLabel');
+          const subEl = document.getElementById('removeActivityConfirmSubtitle');
+          const bodyEl = document.getElementById('removeActivityConfirmBodyText');
+          const noteEl = document.getElementById('removeActivityConfirmNote');
           const badgePreviewEl = document.getElementById('removeActivityBadgePreview');
 
+          if (labelEl) labelEl.textContent = 'Remove activity';
+          if (subEl) subEl.textContent = 'Remove item from current activity.';
+          if (bodyEl) bodyEl.innerHTML = `Are you sure you want to remove this item from <strong id="removeActivityTargetName"></strong>?`;
+          if (noteEl) noteEl.innerHTML = 'The item will remain in the Item Bank, and its status will return to <span class="fw-medium text-dark">Unassigned</span>.';
+
+          const targetNameEl = document.getElementById('removeActivityTargetName');
           if (targetNameEl) targetNameEl.textContent = activityLabel;
-          if (itemGuidEl) itemGuidEl.textContent = `Question #${itemId}${guid ? ' (ID:' + guid + ')' : ''}`;
+          if (itemGuidEl) itemGuidEl.textContent = `Item #${itemId}${guid ? ' (ID:' + guid + ')' : ''}`;
           if (badgePreviewEl) badgePreviewEl.textContent = activityLabel;
 
           // Open confirmation modal
@@ -15463,6 +15474,29 @@
       if (confirmRemoveActivityBtn) {
         confirmRemoveActivityBtn.addEventListener('click', () => {
           if (!pendingActivityRemoval) return;
+
+          if (pendingActivityRemoval.kind === 'eo' || pendingActivityRemoval.kind === 'lo') {
+            const { kind, chip, parentLine, row, objCode } = pendingActivityRemoval;
+            if (row && kind === 'eo') {
+              row.dataset.objId = '';
+              row.dataset.objCategory = '';
+            }
+            if (row?.dataset.skillObj?.startsWith(`${kind}:`)) row.dataset.skillObj = '';
+            if (chip) {
+              bootstrap.Tooltip.getInstance(chip)?.dispose();
+              chip.remove();
+            }
+            if (parentLine && parentLine.querySelectorAll('.objective-chip').length === 0) {
+              parentLine.classList.add('d-none');
+            }
+            const confirmModalEl = document.getElementById('removeActivityConfirmModal');
+            if (confirmModalEl) bootstrap.Modal.getInstance(confirmModalEl)?.hide();
+            document.querySelectorAll('.tooltip').forEach(t => t.remove());
+            filterQuestionsFeed();
+            showToast(`Removed ${objCode} mapping from item.`);
+            pendingActivityRemoval = null;
+            return;
+          }
 
           const { badge, row, itemId, activityLabel } = pendingActivityRemoval;
 

@@ -1201,30 +1201,46 @@
 
       const scoreHost = byId('auditScoreBarHost');
       if (scoreHost) {
-        const reasonParts = [];
-        if (critical) reasonParts.push(`−${critical * 15}% Critical`);
-        if (medium) reasonParts.push(`−${medium * 10}% Medium`);
-        if (suggestion) reasonParts.push(`−${suggestion * 2}% Suggestion${suggestion === 1 ? '' : 's'}`);
-        const reasonText = reasonParts.length ? `Deductions: ${reasonParts.join(', ')}` : 'All quality checks passed';
-        const barCls = critical ? 'is-crit' : (medium || score < 85 ? 'is-warn' : '');
+        const critPts = critical * 15;
+        const medPts = medium * 10;
+        const sugPts = suggestion * 2;
+        const totalPts = critPts + medPts + sugPts;
+        const totalFindings = critical + medium + suggestion;
+        const circ = 2 * Math.PI * 38;
+        const dashOffset = circ * (1 - Math.max(0, Math.min(100, score)) / 100);
+        const ringCls = critical ? 'is-crit' : (medium || score < 85 ? 'is-warn' : '');
+        const deductTitle = totalPts ? `${totalPts} point${totalPts === 1 ? '' : 's'} deducted` : 'No points deducted';
+        const findingsLabel = `${totalFindings} finding${totalFindings === 1 ? '' : 's'}`;
+        const segBar = totalPts
+          ? `${critPts ? `<span class="ib-audit-deduct-seg is-crit" style="width:${(critPts / totalPts) * 100}%"></span>` : ''}${medPts ? `<span class="ib-audit-deduct-seg is-med" style="width:${(medPts / totalPts) * 100}%"></span>` : ''}${sugPts ? `<span class="ib-audit-deduct-seg is-sug" style="width:${(sugPts / totalPts) * 100}%"></span>` : ''}`
+          : '';
         scoreHost.innerHTML = `
           <div class="ib-audit-kpi-card">
             <div class="ib-audit-kpi-head">
-              <span class="ib-audit-kpi-eyebrow">AI Quality Score</span>
+              <span class="ib-audit-kpi-eyebrow">AI quality score</span>
               <span class="ib-audit-grade-pill ${gradeCls}">${gradeText}</span>
             </div>
-            <div class="ib-audit-kpi-score-row">
-              <strong class="ib-audit-score-num ${scoreCls}" data-bs-toggle="tooltip" data-bs-title="Deductions: Critical (-15%), Medium (-10%), Suggestion (-2%)">${score}%</strong>
-              <span class="ib-audit-kpi-reason">${reasonText}</span>
+            <div class="ib-audit-kpi-body">
+              <div class="ib-audit-ring-wrap" role="img" aria-label="AI quality score ${score}%">
+                <svg class="ib-audit-ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+                  <circle class="ib-audit-ring-track" cx="46" cy="46" r="38"></circle>
+                  <circle class="ib-audit-ring-fill ${ringCls}" cx="46" cy="46" r="38" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+                </svg>
+                <span class="ib-audit-ring-val">${score}%</span>
+              </div>
+              <div class="ib-audit-kpi-detail">
+                <div class="ib-audit-kpi-summary-row">
+                  <span class="ib-audit-kpi-deduct-title">${deductTitle}</span>
+                  <span class="ib-audit-kpi-findings-count">${findingsLabel}</span>
+                </div>
+                <div class="ib-audit-deduct-bar" aria-hidden="true">${segBar}</div>
+                <div class="ib-audit-kpi-tiles" role="group" aria-label="Filter issues by severity">
+                  <button type="button" class="ib-audit-filter-btn is-critical ${critical ? '' : 'is-empty'} ${activeSeverityFilter === 'critical' ? 'is-active' : ''}" data-sev="critical"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Critical</span><span class="ib-audit-filter-val">${critical}</span><span class="ib-audit-filter-pts">${critPts ? `−${critPts} pts` : '0 pts'}</span></button>
+                  <button type="button" class="ib-audit-filter-btn is-medium ${medium ? '' : 'is-empty'} ${activeSeverityFilter === 'medium' ? 'is-active' : ''}" data-sev="medium"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Medium</span><span class="ib-audit-filter-val">${medium}</span><span class="ib-audit-filter-pts">${medPts ? `−${medPts} pts` : '0 pts'}</span></button>
+                  <button type="button" class="ib-audit-filter-btn is-suggestion ${suggestion ? '' : 'is-empty'} ${activeSeverityFilter === 'suggestion' ? 'is-active' : ''}" data-sev="suggestion"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Suggestions</span><span class="ib-audit-filter-val">${suggestion}</span><span class="ib-audit-filter-pts">${sugPts ? `−${sugPts} pts` : '0 pts'}</span></button>
+                </div>
+              </div>
             </div>
-            <div class="ib-audit-kpi-progress" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
-              <div class="ib-audit-kpi-progress-fill ${barCls}" style="width: ${Math.max(0, Math.min(100, score))}%"></div>
-            </div>
-          </div>
-          <div class="ib-audit-kpi-tiles" role="group" aria-label="Filter issues by severity">
-            <button type="button" class="ib-audit-filter-btn is-critical ${critical ? '' : 'is-empty'} ${activeSeverityFilter === 'critical' ? 'is-active' : ''}" data-sev="critical"><span class="ib-audit-filter-label">Critical</span><span class="ib-audit-filter-val">${critical}</span></button>
-            <button type="button" class="ib-audit-filter-btn is-medium ${medium ? '' : 'is-empty'} ${activeSeverityFilter === 'medium' ? 'is-active' : ''}" data-sev="medium"><span class="ib-audit-filter-label">Medium</span><span class="ib-audit-filter-val">${medium}</span></button>
-            <button type="button" class="ib-audit-filter-btn is-suggestion ${suggestion ? '' : 'is-empty'} ${activeSeverityFilter === 'suggestion' ? 'is-active' : ''}" data-sev="suggestion"><span class="ib-audit-filter-label">Suggestion</span><span class="ib-audit-filter-val">${suggestion}</span></button>
           </div>`;
         scoreHost.querySelectorAll('.ib-audit-filter-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1795,8 +1811,39 @@
     });
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    document.querySelectorAll('.question-item-row').forEach(row=>{normalizeMenu(row);initRowTooltips(row);});
-    const feed=byId('questionFeedList');if(feed)new MutationObserver(mutations=>mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches('.question-item-row')){normalizeMenu(node);initRowTooltips(node);}node.querySelectorAll('.question-item-row').forEach(row=>{normalizeMenu(row);initRowTooltips(row);});}))).observe(feed,{childList:true,subtree:true});
+    const makeAuditPillClickable = (node) => {
+      node.querySelectorAll('.audit-score-pill').forEach(pill => {
+        pill.style.cursor = 'pointer';
+        pill.classList.remove('cursor-help');
+        pill.setAttribute('role', 'button');
+        pill.setAttribute('tabindex', '0');
+        const tip = pill.getAttribute('data-bs-title') || '';
+        if (tip && !/click to open/i.test(tip)) {
+          pill.setAttribute('data-bs-title', `${tip} · Click to open report`);
+        }
+      });
+    };
+    document.querySelectorAll('.question-item-row').forEach(row=>{normalizeMenu(row);makeAuditPillClickable(row);initRowTooltips(row);});
+    const feed=byId('questionFeedList');if(feed)new MutationObserver(mutations=>mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches('.question-item-row')){normalizeMenu(node);makeAuditPillClickable(node);initRowTooltips(node);}node.querySelectorAll('.question-item-row').forEach(row=>{normalizeMenu(row);makeAuditPillClickable(row);initRowTooltips(row);});}))).observe(feed,{childList:true,subtree:true});
+    document.addEventListener('click', (e) => {
+      const pill = e.target.closest('.question-item-row .audit-score-pill');
+      if (!pill) return;
+      e.preventDefault();
+      e.stopPropagation();
+      bootstrap.Tooltip.getInstance(pill)?.hide();
+      const row = pill.closest('.question-item-row');
+      if (!row) return;
+      const model = item(row);
+      const report = model.latest?.audit || (model.latest.audit = buildAuditReport(model));
+      showReport(model, report);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const pill = e.target.closest?.('.question-item-row .audit-score-pill');
+      if (!pill) return;
+      e.preventDefault();
+      pill.click();
+    });
   });
   window.addEventListener('storage', (e) => {
     if (e.key !== 'ib_editor_last_saved' || !e.newValue) return;

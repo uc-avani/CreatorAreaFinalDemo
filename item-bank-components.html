@@ -3428,30 +3428,46 @@
 
         const scoreHost = document.getElementById('kitAuditScoreHost');
         if (scoreHost) {
-          const reasonParts = [];
-          if (crit) reasonParts.push(`−${crit * 15}% Critical`);
-          if (med) reasonParts.push(`−${med * 10}% Medium`);
-          if (sug) reasonParts.push(`−${sug * 2}% Suggestion${sug === 1 ? '' : 's'}`);
-          const reasonText = reasonParts.length ? `Deductions: ${reasonParts.join(', ')}` : 'All quality checks passed';
-          const barCls = crit ? 'is-crit' : (med || score < 85 ? 'is-warn' : '');
+          const critPts = crit * 15;
+          const medPts = med * 10;
+          const sugPts = sug * 2;
+          const totalPts = critPts + medPts + sugPts;
+          const totalFindings = crit + med + sug;
+          const circ = 2 * Math.PI * 38;
+          const dashOffset = circ * (1 - Math.max(0, Math.min(100, score)) / 100);
+          const ringCls = crit ? 'is-crit' : (med || score < 85 ? 'is-warn' : '');
+          const deductTitle = totalPts ? `${totalPts} point${totalPts === 1 ? '' : 's'} deducted` : 'No points deducted';
+          const findingsLabel = `${totalFindings} finding${totalFindings === 1 ? '' : 's'}`;
+          const segBar = totalPts
+            ? `${critPts ? `<span class="ib-audit-deduct-seg is-crit" style="width:${(critPts / totalPts) * 100}%"></span>` : ''}${medPts ? `<span class="ib-audit-deduct-seg is-med" style="width:${(medPts / totalPts) * 100}%"></span>` : ''}${sugPts ? `<span class="ib-audit-deduct-seg is-sug" style="width:${(sugPts / totalPts) * 100}%"></span>` : ''}`
+            : '';
           scoreHost.innerHTML = `
             <div class="ib-audit-kpi-card">
               <div class="ib-audit-kpi-head">
-                <span class="ib-audit-kpi-eyebrow">AI Quality Score</span>
+                <span class="ib-audit-kpi-eyebrow">AI quality score</span>
                 <span class="ib-audit-grade-pill ${gradeCls}">${gradeText}</span>
               </div>
-              <div class="ib-audit-kpi-score-row">
-                <strong class="ib-audit-score-num ${scoreCls}" title="Deductions: Critical (-15%), Medium (-10%), Suggestion (-2%)">${score}%</strong>
-                <span class="ib-audit-kpi-reason">${reasonText}</span>
+              <div class="ib-audit-kpi-body">
+                <div class="ib-audit-ring-wrap" role="img" aria-label="AI quality score ${score}%">
+                  <svg class="ib-audit-ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+                    <circle class="ib-audit-ring-track" cx="46" cy="46" r="38"></circle>
+                    <circle class="ib-audit-ring-fill ${ringCls}" cx="46" cy="46" r="38" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+                  </svg>
+                  <span class="ib-audit-ring-val">${score}%</span>
+                </div>
+                <div class="ib-audit-kpi-detail">
+                  <div class="ib-audit-kpi-summary-row">
+                    <span class="ib-audit-kpi-deduct-title">${deductTitle}</span>
+                    <span class="ib-audit-kpi-findings-count">${findingsLabel}</span>
+                  </div>
+                  <div class="ib-audit-deduct-bar" aria-hidden="true">${segBar}</div>
+                  <div class="ib-audit-kpi-tiles" role="group" aria-label="Filter showcase issues by severity">
+                    <button type="button" class="ib-audit-filter-btn is-critical ${crit ? '' : 'is-empty'} ${kitActiveSev === 'critical' ? 'is-active' : ''}" data-sev="critical"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Critical</span><span class="ib-audit-filter-val">${crit}</span><span class="ib-audit-filter-pts">${critPts ? `−${critPts} pts` : '0 pts'}</span></button>
+                    <button type="button" class="ib-audit-filter-btn is-medium ${med ? '' : 'is-empty'} ${kitActiveSev === 'medium' ? 'is-active' : ''}" data-sev="medium"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Medium</span><span class="ib-audit-filter-val">${med}</span><span class="ib-audit-filter-pts">${medPts ? `−${medPts} pts` : '0 pts'}</span></button>
+                    <button type="button" class="ib-audit-filter-btn is-suggestion ${sug ? '' : 'is-empty'} ${kitActiveSev === 'suggestion' ? 'is-active' : ''}" data-sev="suggestion"><span class="ib-audit-filter-label"><span class="ib-audit-filter-dot"></span>Suggestions</span><span class="ib-audit-filter-val">${sug}</span><span class="ib-audit-filter-pts">${sugPts ? `−${sugPts} pts` : '0 pts'}</span></button>
+                  </div>
+                </div>
               </div>
-              <div class="ib-audit-kpi-progress" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
-                <div class="ib-audit-kpi-progress-fill ${barCls}" style="width: ${Math.max(0, Math.min(100, score))}%"></div>
-              </div>
-            </div>
-            <div class="ib-audit-kpi-tiles" role="group" aria-label="Filter showcase issues by severity">
-              <button type="button" class="ib-audit-filter-btn is-critical ${crit ? '' : 'is-empty'} ${kitActiveSev === 'critical' ? 'is-active' : ''}" data-sev="critical"><span class="ib-audit-filter-label">Critical</span><span class="ib-audit-filter-val">${crit}</span></button>
-              <button type="button" class="ib-audit-filter-btn is-medium ${med ? '' : 'is-empty'} ${kitActiveSev === 'medium' ? 'is-active' : ''}" data-sev="medium"><span class="ib-audit-filter-label">Medium</span><span class="ib-audit-filter-val">${med}</span></button>
-              <button type="button" class="ib-audit-filter-btn is-suggestion ${sug ? '' : 'is-empty'} ${kitActiveSev === 'suggestion' ? 'is-active' : ''}" data-sev="suggestion"><span class="ib-audit-filter-label">Suggestion</span><span class="ib-audit-filter-val">${sug}</span></button>
             </div>`;
           scoreHost.querySelectorAll('.ib-audit-filter-btn').forEach((btn) => btn.addEventListener('click', () => {
             const next = btn.dataset.sev || 'all';
